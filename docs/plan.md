@@ -1157,7 +1157,7 @@ jobs:
 Staging (section 10): package C first lands this file with the `cli`, `binaries` and `smoke` jobs only, and the lint/format step without `../examples/demo` (oxlint and oxfmt fail on a path that does not exist). It adds `../examples/demo` to that step and the `demo-check`, `demo`, `publish` and `pages` jobs in one commit after package B's gate G3, so no job ever runs against a missing demo and no `hashFiles` guards are needed (job-level `if` cannot call `hashFiles` anyway).
 
 ### 9.2 `scripts/inspect-package.sh <target> <outdir>`
-Reads the package only; exits 1 with the evidence printed when an expectation fails.
+Reads the package only; exits 1 with the evidence printed when an expectation fails. It turns `<outdir>` into a POSIX path first (`cd && pwd`), so Git Bash's `find` takes `$RUNNER_TEMP` on Windows.
 - `android`: (names verified on EasyQuran's 0.8.0 APK, not obfuscated) `unzip -l *.apk` lists `res/mipmap-anydpi-v26/ic_launcher.xml`, `res/mipmap-anydpi-v26/ic_launcher_round.xml`, and `ic_launcher_foreground.png` and `ic_launcher_monochrome.png` under each of mdpi/hdpi/xhdpi/xxhdpi/xxxhdpi (`-v4` suffix); fails if `res/mipmap-xxxhdpi-v4/ic_launcher.png` exists (the white-plate path). Resource paths may be obfuscated in a release APK; if the first run shows short names, switch to `aapt2 dump resources` from the runner's Android SDK (`$ANDROID_HOME/build-tools/*/aapt2`) and pin what it prints (Q3).
 - `ios-simulator`: the `.app` has `Assets.car` and `AppIcon60x60@2x.png`; `plutil -p Info.plist` shows `CFBundleIconName` `AppIcon`.
 - `macos`: `Contents/Resources/AppIcon.icns` exists; `Info.plist` `CFBundleIconFile` is `AppIcon`; `sips -g hasAlpha` on the `.icns` prints `yes` (NSH kept transparency). The corner-pixel check is later (1.5).
@@ -1231,7 +1231,8 @@ jobs:
           mkdir "$RUNNER_TEMP/dl" && cd "$RUNNER_TEMP/dl"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p 'supernsh-icon-generator-linux-x64*'
           sha256sum -c supernsh-icon-generator-linux-x64.sha256
-          chmod +x supernsh-icon-generator-linux-x64 && ./supernsh-icon-generator-linux-x64 --version
+          chmod +x supernsh-icon-generator-linux-x64
+          [ "$(./supernsh-icon-generator-linux-x64 --version)" = "$VERSION" ]
 ```
 
 ### 9.6 `scripts/release.sh`
@@ -1302,12 +1303,12 @@ Acceptance:
 - Q1 and Q8 outcomes sent to C.
 
 ### 10.6 Package C: CI/CD, docs, scripts, release
-Build order: after G0, `docs/config.md` (every key, default, range, precedence; examples: solid, linear gradient, per-platform override, unmanaged platform), `docs/platforms.md` (1.4 + 3.4 + 5.5 E, each claim with its evidence), `docs/decisions.md` (7.4), `scripts/release.sh` (9.6), `changelog-release.yml` (9.4), `publish.yml` (9.5), `scripts/inspect-package.sh` (9.2); after G2, the `binaries` and `smoke` jobs; after G3, the rest of 9.1 (G4); README (7.3) once the release URLs and the Pages URL exist; then G5.
-Acceptance:
+Built (local only): `docs/config.md`, `docs/platforms.md`, `docs/decisions.md` (entries 1-14, with 12 and 13 stating the defaults until Q1/Q8 settle), `scripts/release.sh`, `changelog-release.yml`, `publish.yml`, `scripts/inspect-package.sh`, the `binaries` and `smoke` jobs, the full 9.1 `ci.yml` (G4), README. `release.sh version`, `notes`, `bump`, `published` and `check` were run against a scratch CHANGELOG with a fake `gh` and a local bare origin; `inspect-package.sh` against EasyQuran's 0.8.0 APK and simulator app and nsh-starter's macOS and web builds (read only).
+Landing order: the G4 commit (`ci: dogfood, package and publish the demo…`) adds `../examples/demo` to the lint step and the demo jobs, so it must reach master after B's G3, never before.
+Remaining acceptance:
 - On master: `cli`, `binaries`, `smoke` (6), `demo-check`, `demo` (9), `publish` (the `latest` release has 9 files) and `pages` (https://supernsh.github.io/icon-generator/ loads the demo) are green.
-- `scripts/release.sh version` and `notes 0.1.0` print the right text against a scratch CHANGELOG (run locally; no tag is pushed by hand).
-- `docs/platforms.md` records Q3, Q7 and Q9 with the run URL; `docs/decisions.md` has entries 1-14 with B's Q1/Q8 outcomes.
-- v0.1.0: `changelog-release.yml` and `publish.yml` green; the release has 6 binaries + 6 `.sha256`; `publish.yml`'s last step (9.5) downloads `supernsh-icon-generator-linux-x64` from the release, passes `sha256sum -c` and runs `--version`; README links resolve.
+- `docs/platforms.md` records Q3, Q7 and Q9 with the run URL; `docs/decisions.md` entries 12 and 13 record B's Q1/Q8 outcomes.
+- G5, v0.1.0: `changelog-release.yml` and `publish.yml` green; the release has 6 binaries + 6 `.sha256`; `publish.yml`'s last step (9.5) downloads `supernsh-icon-generator-linux-x64` from the release, passes `sha256sum -c` and checks `--version` prints the tag's version; README links resolve.
 
 ### 10.7 EasyQuran adoption (section 11; done in that repo, by its rules, after v0.1.0)
 
