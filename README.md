@@ -46,6 +46,10 @@ As a pre-commit hook (`.git/hooks/pre-commit`, or your hook runner's equivalent)
 supernsh-icon-generator check --cwd app
 ```
 
+### Interactive mode
+
+Run `supernsh-icon-generator` with no command in a terminal, in the app directory or anywhere above it in a repository of apps. It finds `nsh.json` (or lists the apps below), opens `icon-generator.json` (or starts a new one) and shows the settings next to a preview of the icon the way each platform draws it, with the rules' problems updating as you edit. Save (`s` or Ctrl+S) writes the config and runs `generate`, the same code as the command. Keys: Tab and the arrows move and change values, `[` and `]` switch scenes, `p` lists the problems, `q` quits, `?` shows the rest. Pictures use the kitty graphics protocol (kitty, Ghostty) or iTerm2 inline images (iTerm2, WezTerm), and half-block characters elsewhere; `--graphics auto|kitty|iterm2|blocks` overrides the choice. Without a terminal nothing changes: no command prints the usage and exits 2. Details in [docs/interactive.md](docs/interactive.md).
+
 In GitHub Actions, `--format github` turns each problem into an annotation on the file:
 
 ```yaml
@@ -146,11 +150,12 @@ Open it on the web at https://supernsh.github.io/icon-generator/, or download a 
 
 ## What CI does
 
-GitHub Actions does all building and testing. It type-checks, lints and tests the CLI under Bun; compiles the six binaries and, on each OS/arch, runs `check` on a fixture app and regenerates it byte for byte; runs `check` on the demo, regenerates its icons and fails on any diff, then runs `nsh check`, `nsh build` and `nsh test` on it. On `master` it packages the demo for the nine targets above, checks in each package that NSH wired in the generated icon (`scripts/inspect-package.sh`), replaces the `latest` release with those builds and deploys the web build to GitHub Pages. A `## [X.Y.Z]` entry in `CHANGELOG.md` releases `vX.Y.Z` with the binaries attached.
+GitHub Actions does all building and testing. It type-checks, lints and tests the CLI under Bun; compiles the six binaries and, on each OS/arch, runs `check` on a fixture app and regenerates it byte for byte, then drives interactive mode in a pseudo-terminal (save with and without an edit, resizes, restoring the terminal) and compares what it saved with what `generate` writes; runs `check` on the demo, regenerates its icons and fails on any diff, then runs `nsh check`, `nsh build` and `nsh test` on it. On `master` it packages the demo for the nine targets above, checks in each package that NSH wired in the generated icon (`scripts/inspect-package.sh`), replaces the `latest` release with those builds and deploys the web build to GitHub Pages. A `## [X.Y.Z]` entry in `CHANGELOG.md` releases `vX.Y.Z` with the binaries attached.
 
 ## Docs
 
 - [docs/config.md](docs/config.md): `icon-generator.json`.
+- [docs/interactive.md](docs/interactive.md): interactive mode, its keys and what Save runs.
 - [docs/platforms.md](docs/platforms.md): each platform's files, what NSH 0.8 does with them, and the gaps.
 - [docs/decisions.md](docs/decisions.md): why it works this way.
 

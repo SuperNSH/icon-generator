@@ -58,11 +58,32 @@ The demo opens a project by its directory path and saves its `icon-generator.jso
 
 Squircles (macOS bodies, iOS preview masks, `squircle` shapes) use three cubic Béziers per corner with the offsets of the widely used reconstruction of UIKit's continuous corners (PaintCode), radius 0.225 of the body. Apple does not publish the curve. Whether it is close enough for macOS 26's shape detection is not checked yet; that needs against the Apple Design Resources macOS template or screenshots on macOS 26; a corrected curve would bump `GEOMETRY`.
 
-## Not in v0.1.0
+## Interactive mode in the same binary
+
+One CLI: no command in a terminal (or `-i`) opens the editor, and the commands keep their flags, output and exit codes for scripts and CI. The choice is made by testing stdin and stdout for a terminal before anything reads stdin, so a CI job that runs the binary with no command still gets the usage and exit 2 at once. The editor is loaded with a dynamic import, so the flag path does not evaluate it.
+
+## Hand-rolled terminal code, no TUI library
+
+The binaries must keep cross-compiling from one Linux runner with no native code. ink (React and yoga, 25 packages) redraws line by line and has no place for an image; @clack/prompts is a wizard, not an editor; terminal-kit is 4 MB with 8 dependencies and no kitty or iTerm2 support; blessed reads terminfo files at run time, which `--compile` does not embed, and is unmaintained; OpenTUI loads a Zig library through `bun:ffi`, the one thing that could break the six-target build. The editor needs a fixed layout, a cell buffer with a diff, a key parser and two image encoders, each a small pure function with tests. Bun provides raw mode and VT output on every OS, and `Bun.Terminal` gives the tests a PTY.
+
+## Images: kitty, iTerm2, half-blocks (sixel later)
+
+Kitty graphics where the terminal answers its query, iTerm2 inline images where `TERM_PROGRAM` names iTerm2 or WezTerm, half-block characters everywhere else. Sixel would serve Windows Terminal, foot and mlterm, but needs a cell-size probe, a palette encoder and three more terminals to check by hand; those terminals get half-blocks until then.
+
+## Edit operations in core, shared with the demo
+
+The demo's tweaker and the editor make the same config edits (managed, overrides, background kinds, stops, ignore), so they live in `core/edit.ts` and both call them; `draftRules` is the rules both show while editing. Save runs `generate`'s `run()` with a capturing output: no second copy of what `generate` writes, and no subprocess.
+
+## Interactive mode searches for the app; commands do not
+
+A person starting the editor somewhere in a repository wants the nearest app, so it walks up to `nsh.json` or lists the apps below. The commands stay exact (`--cwd` or the current directory), because a search in a monorepo could pick the wrong app in CI. The editor prints the equivalent `--cwd` command so the flag path is easy to learn.
+
+## Not in 0.2.0
 
 Not built and not stubbed: no flag, type member or file exists for them until they are picked up.
 
-- CLI: a `preview` command; `check --strict` (re-render and compare pixels); `--format json`, `--quiet`, coloured output; `init --trim`.
+- CLI: a `preview` command; `check --strict` (re-render and compare pixels); `--format json`, `--quiet`, coloured output from the commands; `init --trim`.
+- Interactive mode: mouse input; Ctrl+Z suspend; reloading the source when the file changes; editing `viewBox`, `out` and `nshJson`; editing a per-platform background or mark colour, or typing an accent; image passthrough in tmux and screen; kitty Unicode placeholders; sixel; colour themes; a wider layout with a problems panel, or a zoomed preview.
 - Config: `image` backgrounds; a separate monochrome source; `platforms.macos.shadow`.
 - CI: launcher screenshots on macOS 26, Windows and Android, which would settle the open items in `docs/platforms.md` (the macOS 26 plate, the squircle curve, the Windows `.ico` sizes).
 - Demo: a web Download button; scenes for small iOS sizes, the Windows title bar and Explorer, a Linux app grid and an iOS home-screen web app.

@@ -2,7 +2,7 @@
 
 Hard rules for humans and coding agents in this repo.
 
-- Never build, package or run NSH apps, Docker, emulators or simulators on a developer's machine. GitHub Actions builds and tests everything; push to `master` and read results with `gh run`. Allowed locally: `bun install`, `bunx tsc`, `bunx oxlint --deny-warnings src tests`, `bunx oxfmt --check src tests` and `bun test` in `cli/`; from the root, `cli/node_modules/.bin/oxlint --deny-warnings examples/demo` and `cli/node_modules/.bin/oxfmt -c cli/.oxfmtrc.json --check examples/demo/App.tsx examples/demo/src examples/demo/tests` (the same commands as CI); and running the CLI to regenerate committed files.
+- Never build, package or run NSH apps, Docker, emulators or simulators on a developer's machine. GitHub Actions builds and tests everything; push to `master` and read results with `gh run`. Allowed locally: `bun install`, `bunx tsc`, `bunx oxlint --deny-warnings src tests`, `bunx oxfmt --check src tests` and `bun test` in `cli/` (it includes a PTY test of interactive mode); from the root, `cli/node_modules/.bin/oxlint --deny-warnings examples/demo` and `cli/node_modules/.bin/oxfmt -c cli/.oxfmtrc.json --check examples/demo/App.tsx examples/demo/src examples/demo/tests` (the same commands as CI); and running the CLI to regenerate committed files.
 - Commit small changes, each with a short conventional message and no attribution lines. Commit to `master`.
 - Comments are 1-2 lines and state a non-obvious constraint. Never narrate the next line.
 - Docs read like a competent human wrote them: direct, concrete, no marketing filler.

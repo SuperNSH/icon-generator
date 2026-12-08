@@ -1,6 +1,6 @@
 # icon-generator.json
 
-The config lives next to the app's `nsh.json`, one per app. `supernsh-icon-generator` reads `<cwd>/icon-generator.json`, where `<cwd>` is `--cwd` or the current directory, or the file `--config` names. It does not search parent directories.
+The config lives next to the app's `nsh.json`, one per app. `supernsh-icon-generator` reads `<cwd>/icon-generator.json`, where `<cwd>` is `--cwd` or the current directory, or the file `--config` names. It does not search parent directories (the commands; interactive mode does, see [interactive.md](interactive.md)).
 
 It is strict JSON. Unknown keys are errors, with a "did you mean" when the key is close to a known one. Every error names its key as a dotted path, the value and the allowed range, and `generate` and `check` list all of them at once (exit 2). `init` and the demo's Save write the file in one canonical form: keys in the order below, 2-space indent, colours as lowercase `#rrggbb`, and any value equal to what it would inherit left out.
 
