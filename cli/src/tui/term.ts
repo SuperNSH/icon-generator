@@ -27,6 +27,7 @@ const SIGNAL_NAMES = Object.keys(SIGNALS) as NodeJS.Signals[];
 const CONSOLE = ["log", "info", "warn", "error", "debug"] as const;
 const RESIZE_DEBOUNCE_MS = 100;
 const WIN32_SIZE_POLL_MS = 250;
+const DRAIN_MS = 100;
 
 // Synchronous, so a frame is whole on screen before slow work starts and the restore never lands before it.
 function writeAll(fd: number, s: string): void {
@@ -59,6 +60,7 @@ export async function openTerm(opts: { graphics: Graphics | "auto" }): Promise<{
   let logFn: ((text: string) => void) | null = null;
   let resizeTimer: ReturnType<typeof setTimeout> | undefined;
   let pollTimer: ReturnType<typeof setInterval> | undefined;
+  let probing: Promise<unknown> | null = null;
   const saved = CONSOLE.map((name) => console[name]);
   const [cols, rows] = windowSize();
 
@@ -89,15 +91,22 @@ export async function openTerm(opts: { graphics: Graphics | "auto" }): Promise<{
     }
     stdin.pause();
   };
-  const onSignal = (sig: NodeJS.Signals) => {
-    close();
-    process.exit(SIGNALS[sig]);
+  // An exit during the probe first lets the probe read the terminal's reply, which would otherwise reach the shell.
+  const afterProbe = (fn: () => void) => {
+    if (!probing) return fn();
+    void Promise.race([probing, new Promise((r) => setTimeout(r, DRAIN_MS))]).then(fn);
   };
-  const onCrash = (e: unknown) => {
-    close();
-    writeAll(2, fatalLine(e instanceof Error ? (e.stack ?? e.message) : String(e), "text") + "\n");
-    process.exit(2);
-  };
+  const onSignal = (sig: NodeJS.Signals) =>
+    afterProbe(() => {
+      close();
+      process.exit(SIGNALS[sig]);
+    });
+  const onCrash = (e: unknown) =>
+    afterProbe(() => {
+      close();
+      writeAll(2, fatalLine(e instanceof Error ? (e.stack ?? e.message) : String(e), "text") + "\n");
+      process.exit(2);
+    });
   const resized = () => {
     const [c, r] = windowSize();
     if (c === term.cols && r === term.rows) return;
@@ -172,7 +181,7 @@ export async function openTerm(opts: { graphics: Graphics | "auto" }): Promise<{
   };
   // The probe runs on the alternate screen, so whatever a terminal prints for an unknown APC goes with it.
   writeAll(1, "\x1b[?1049h");
-  const probed = await probe(
+  const pending = probe(
     {
       write: term.write,
       onData(fn) {
@@ -186,6 +195,9 @@ export async function openTerm(opts: { graphics: Graphics | "auto" }): Promise<{
     process.platform,
     opts.graphics,
   );
+  probing = pending;
+  const probed = await pending;
+  probing = null;
   caps = probed.caps;
   term.caps = caps;
   writeAll(1, "\x1b[?25l\x1b[?7l\x1b[?2004h");
