@@ -59,7 +59,8 @@ async function diskSummary(dir: string, configPath: string): Promise<string> {
     return `check failed: ${messageOf(e)}`;
   }
   const last = lines.at(-1) ?? "";
-  return last.startsWith("icon-generator: ") ? "no problems" : last;
+  if (last.startsWith("icon-generator: ")) return "no problems";
+  return last.replace(' ignored by icon-generator.json "ignore"', " ignored");
 }
 
 export function flatten(img: Image): Image {
