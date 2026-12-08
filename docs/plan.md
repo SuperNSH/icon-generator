@@ -1073,11 +1073,13 @@ jobs:
           bun cli/src/cli.ts generate --cwd examples/demo
           git diff --exit-code -- examples/demo
       - name: The demo, checked, built without warnings and tested
+        # bash, not the default bash -e: pipefail makes a failed build fail the tee pipeline.
+        shell: bash
         working-directory: examples/demo
         run: |
           nsh check
           nsh build 2>&1 | tee build.log
-          ! grep -i warn build.log | grep -v 'without a doc comment'
+          if grep -i warn build.log | grep -v 'without a doc comment'; then exit 1; fi
           nsh test
 
   demo:
