@@ -42,6 +42,13 @@ function writeAll(fd: number, s: string): void {
   }
 }
 
+function crashText(e: unknown): string {
+  // Bun on macOS cannot poll a /dev/tty given as stdin (`-i < /dev/tty`).
+  if ((e as NodeJS.ErrnoException | null)?.syscall === "kqueue")
+    return "interactive mode cannot read this stdin (macOS cannot poll /dev/tty); run it without redirecting stdin";
+  return e instanceof Error ? (e.stack ?? e.message) : String(e);
+}
+
 function windowSize(): [number, number] {
   const out = process.stdout;
   // columns and rows are refreshed only on SIGWINCH, which Windows consoles do not always raise.
@@ -104,7 +111,7 @@ export async function openTerm(opts: { graphics: Graphics | "auto" }): Promise<{
   const onCrash = (e: unknown) =>
     afterProbe(() => {
       close();
-      writeAll(2, fatalLine(e instanceof Error ? (e.stack ?? e.message) : String(e), "text") + "\n");
+      writeAll(2, fatalLine(crashText(e), "text") + "\n");
       process.exit(2);
     });
   const resized = () => {
