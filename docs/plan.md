@@ -755,7 +755,8 @@ export const problems = computed(() => [...analyticRules(resolved(), metrics() ?
 ```
 Presets (Wide, Square) set `assets` to `WIDE_MARK` / `SQUARE_MARK` and `metrics` to their committed metrics in `marks.ts` (Square: reach 1.4129 as measured by the CLI, Wide 0.9995), so the 8.6 test is deterministic.
 - Open project (desktop, `platform.desktop`): `Picker.pickFiles` returns a `PickedFile` with name, type, size and bytes but no path (NSH 0.8.0 d.ts), so it cannot find the source or save back; the demo takes the app directory as an absolute path in an `Input` (testID `project-dir`) + Open. It reads `<dir>/icon-generator.json` with `readFile` from `fs/promises` (NSH caps one `readFile`; read a large PNG source in chunks through a file handle) → `parseConfig` (errors listed, project not opened) → the source (SVG text, or PNG bytes → base64 + size from core `readPngHeader`) and `<out>/icon-generator.lock.json` (`parseLock` → `metrics`; missing → null), joined with `core/paths.ts`.
-- Save: `writeFile(<dir>/icon-generator.json, formatConfig(config()))`, `savedText` updated, toast `Saved. Run supernsh-icon-generator generate --cwd <dir>`. The demo never writes PNGs or nsh.json: `generate` does, so the lock and the files never disagree.
+- The Source field is read-only (testID `source`): the scenes draw the mark loaded at Open, so a new path would not show; change it in the file and Open again. A leading BOM in the file is skipped.
+- Save: `parseConfig` on the formatted text first (a path the tweaker took but `generate` refuses, such as an absolute `out`, shows `Not saved: <error>` and writes nothing), then `writeFile(<dir>/icon-generator.json, formatConfig(config()))`, `savedText` updated, toast `Saved. Run supernsh-icon-generator generate --cwd <dir>`. The demo never writes PNGs or nsh.json: `generate` does, so the lock and the files never disagree.
 - Phones and web: no Open/Save; Copy config and Copy command.
 
 ### 6.6 How the demo imports core

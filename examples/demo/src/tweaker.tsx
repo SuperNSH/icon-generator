@@ -626,12 +626,15 @@ function Files() {
   const viewBox = () => config().viewBox?.join(" ") ?? "";
   return (
     <Section title="Files">
-      <PathField
-        testID="source"
-        label="Source (.svg or .png, from icon-generator.json)"
-        value={config().source}
-        onChange={(v) => /\.(svg|png)$/i.test(v) && update((c) => (c.source = v))}
-      />
+      {/* Read-only: the preview draws the mark opened with the project, so a new path here would not show. */}
+      <View class="gap-1">
+        <Text class="text-xs font-medium text-muted-foreground">
+          Source (edit it in icon-generator.json, then open the project again)
+        </Text>
+        <Text testID="source" class="font-mono text-xs text-foreground">
+          {config().source}
+        </Text>
+      </View>
       <PathField
         testID="viewbox"
         label="Crop of the source: x y width height (empty: the whole source)"

@@ -46,7 +46,8 @@ export async function openProject(input: string): Promise<string[]> {
   }
   let json: unknown;
   try {
-    json = JSON.parse(text);
+    // Editors on Windows may write a BOM; JSON.parse refuses it.
+    json = JSON.parse(text.replace(/^\uFEFF/, ""));
   } catch (e) {
     return [`${path}: ${reason(e)}`];
   }
@@ -87,6 +88,12 @@ export async function saveProject(): Promise<void> {
   const p = project();
   if (!p) return;
   const text = formatConfig(config());
+  // The tweaker accepts paths generate refuses (absolute, outside nsh.json's directory); do not save those.
+  const checked = parseConfig(JSON.parse(text));
+  if ("errors" in checked) {
+    toast(`Not saved: ${checked.errors[0]!.message}`);
+    return;
+  }
   try {
     await writeFile(joinPath(p.dir, "icon-generator.json"), text);
   } catch (e) {
