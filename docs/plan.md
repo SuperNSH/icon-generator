@@ -873,7 +873,7 @@ Each entry says what was chosen and why, in icons' style:
 7. Sizes are numbers, not auto-fit: reproducible, reviewable in a diff, and `check` names the largest legal value.
 8. The lock file and staleness: hashes of the tool's own inputs and outputs, no NSH involvement; `GEOMETRY` instead of the tool version.
 9. CI compares regenerated outputs byte for byte (demo `generate` + `git diff`, smoke `diff -r` on six OS/arch): resvg-wasm and fast-png have no OS-dependent code, and a renderer bump regenerates the committed outputs in one commit.
-10. Gaps are warnings, ignorable by id: they are true of every NSH 0.8 app and nothing here can fix them.
+10. Gaps are warnings, ignorable by id: nothing here can fix them. Five are true of every NSH 0.8 app; `gap-android-notification` only of apps that enable notifications.
 11. Extensionless imports and `moduleResolution: bundler` so Bun and NSH resolve core alike.
 12. How the demo imports core (6.6 outcome).
 13. The demo's fs grant is `${homeDir}`: the opened project can be anywhere; it writes only the opened config.

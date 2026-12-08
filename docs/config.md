@@ -80,7 +80,7 @@ Sizes are numbers, not fitted to the mark's shape. When a size breaks a rule, `c
 
 ## `ignore`
 
-Takes warning ids, such as the six `gap-*` warnings that hold for every NSH 0.8 app once you have read them. Errors cannot be ignored. `ignore` changes no output, so editing it does not make the icons stale.
+Takes warning ids, such as the `gap-*` warnings once you have read them (five fire for every NSH 0.8 app, plus `gap-android-notification` when nsh.json enables notifications). Errors cannot be ignored. `ignore` changes no output, so editing it does not make the icons stale.
 
 ## Examples
 

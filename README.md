@@ -95,7 +95,7 @@ Only the `"icon"` value changes; the rest of `nsh.json` stays byte for byte, ind
 
 ## What NSH 0.8 cannot take
 
-These hold for every NSH 0.8 app, and only an NSH change can fix them. `check` warns about each one; `"ignore"` silences it by id once read.
+Only an NSH change can fix these. `check` warns about five of them for every app, and about the notification icon only when nsh.json enables notifications; `"ignore"` silences each by id once read.
 
 | Warning | What users see |
 |---|---|

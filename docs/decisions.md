@@ -40,7 +40,7 @@ The mark's size is a number in the config, per platform if needed. A fit compute
 
 ## NSH 0.8 gaps are warnings, ignorable by id
 
-Six things NSH 0.8 cannot take (notification icon, iOS appearances, macOS Liquid Glass, the Windows plate, Linux sizes, web maskable) hold for every NSH 0.8 app, and nothing in an app can fix them. They are warnings so the owner reads them once, and `ignore` silences each by id. Errors cannot be ignored.
+Six things NSH 0.8 cannot take (notification icon, iOS appearances, macOS Liquid Glass, the Windows plate, Linux sizes, web maskable) cannot be fixed in an app. Five hold for every NSH 0.8 app; the notification icon matters only to apps that enable notifications, so it warns only then. They are warnings so the owner reads them once, and `ignore` silences each by id. Errors cannot be ignored.
 
 ## Extensionless imports and `moduleResolution: bundler`
 
