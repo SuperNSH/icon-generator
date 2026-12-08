@@ -1,0 +1,99 @@
+{
+  "name": "icon-generator demo",
+  "id": "dev.supernsh.icon-generator.demo",
+  "entry": "App.tsx",
+  "version": "0.1.0",
+  "build": 1,
+  "icon": {
+    "android": {
+      "foreground": "assets/icons/android/foreground.png",
+      "background": "assets/icons/android/background.png",
+      "monochrome": "assets/icons/android/monochrome.png"
+    },
+    "ios": "assets/icons/ios.png",
+    "macos": "assets/icons/macos.png",
+    "windows": "assets/icons/windows.png",
+    "linux": "assets/icons/linux.png",
+    "web": "assets/icons/web.png"
+  },
+  "capabilities": {
+    "clipboard": true,
+    "fs": {
+      "read": ["${homeDir}"],
+      "write": ["${homeDir}"]
+    }
+  },
+  "dependencies": {
+    "supernsh-icon-generator": { "path": "../.." }
+  },
+  "theme": {
+    "cssVars": {
+      "theme": {
+        "radius": "0.625rem",
+        "scrim": "#000000",
+        "canvas-light": "#ffffff",
+        "canvas-light-foreground": "#0f172a",
+        "canvas-light-muted": "#64748b",
+        "canvas-light-border": "#e2e8f0",
+        "canvas-dark": "#0f172a",
+        "canvas-dark-foreground": "#f8fafc",
+        "canvas-dark-muted": "#94a3b8",
+        "canvas-dark-border": "#334155"
+      },
+      "light": {
+        "background": "oklch(1 0 0)",
+        "foreground": "oklch(0.141 0.005 285.823)",
+        "card": "oklch(1 0 0)",
+        "card-foreground": "oklch(0.141 0.005 285.823)",
+        "popover": "oklch(1 0 0)",
+        "popover-foreground": "oklch(0.141 0.005 285.823)",
+        "primary": "#4f46e5",
+        "primary-foreground": "#ffffff",
+        "secondary": "oklch(0.967 0.001 286.375)",
+        "secondary-foreground": "oklch(0.21 0.006 285.885)",
+        "muted": "oklch(0.967 0.001 286.375)",
+        "muted-foreground": "oklch(0.552 0.016 285.938)",
+        "accent": "oklch(0.967 0.001 286.375)",
+        "accent-foreground": "oklch(0.21 0.006 285.885)",
+        "destructive": "oklch(0.577 0.245 27.325)",
+        "border": "oklch(0.92 0.004 286.32)",
+        "input": "oklch(0.92 0.004 286.32)",
+        "ring": "#4f46e5",
+        "warning": "#b45309",
+        "sidebar": "oklch(0.985 0 0)",
+        "sidebar-foreground": "oklch(0.141 0.005 285.823)",
+        "sidebar-accent": "oklch(0.967 0.001 286.375)",
+        "sidebar-accent-foreground": "oklch(0.21 0.006 285.885)",
+        "sidebar-border": "oklch(0.92 0.004 286.32)",
+        "sidebar-ring": "#4f46e5"
+      },
+      "dark": {
+        "background": "oklch(0.141 0.005 285.823)",
+        "foreground": "oklch(0.985 0 0)",
+        "card": "oklch(0.21 0.006 285.885)",
+        "card-foreground": "oklch(0.985 0 0)",
+        "popover": "oklch(0.21 0.006 285.885)",
+        "popover-foreground": "oklch(0.985 0 0)",
+        "primary": "#818cf8",
+        "primary-foreground": "#1e1b4b",
+        "secondary": "oklch(0.274 0.006 286.033)",
+        "secondary-foreground": "oklch(0.985 0 0)",
+        "muted": "oklch(0.274 0.006 286.033)",
+        "muted-foreground": "oklch(0.705 0.015 286.067)",
+        "accent": "oklch(0.274 0.006 286.033)",
+        "accent-foreground": "oklch(0.985 0 0)",
+        "destructive": "oklch(0.704 0.191 22.216)",
+        "border": "oklch(1 0 0 / 10%)",
+        "input": "oklch(1 0 0 / 15%)",
+        "ring": "#818cf8",
+        "warning": "#fbbf24",
+        "sidebar": "oklch(0.21 0.006 285.885)",
+        "sidebar-foreground": "oklch(0.985 0 0)",
+        "sidebar-accent": "oklch(0.274 0.006 286.033)",
+        "sidebar-accent-foreground": "oklch(0.985 0 0)",
+        "sidebar-border": "oklch(1 0 0 / 10%)",
+        "sidebar-ring": "#818cf8"
+      }
+    }
+  }
+}

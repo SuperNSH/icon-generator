@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "source": "icon-source.svg",
+  "background": {
+    "type": "linear",
+    "angle": 135,
+    "stops": ["#4f46e5", "#0ea5e9"]
+  }
+}
