@@ -126,6 +126,17 @@ test("text field: typing, Backspace, Ctrl+U, Esc; a source path loads before it 
   expect([failed.draft.source, failed.edit?.error, failed.source.kind]).toEqual(["mark.svg", "cannot read", "ok"]);
 });
 
+test("a new config over an unparsable file is not 'changed on disk' when the file did not change", () => {
+  const app = editing().app!;
+  let [s] = update(editing(), { kind: "loaded", app, text: "{", config: null, errors: ["not valid JSON"] });
+  [s] = press(s, "n");
+  expect(s.mode.kind).toBe("new");
+  // As after Continue: the form's config in the editor.
+  s = { ...s, mode: { kind: "edit" }, draft: editing().draft, source: editing().source };
+  [s] = update(s, { kind: "save-plan", diskText: "{" });
+  expect(s.dialog).toMatchObject({ kind: "save", disk: "same" });
+});
+
 test("eof quits", () => {
   expect(update(editing(), { kind: "eof" })[1]).toEqual([{ kind: "quit", code: 0 }]);
 });

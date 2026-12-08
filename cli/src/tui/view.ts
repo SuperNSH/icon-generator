@@ -375,7 +375,11 @@ function newConfig(scr: Screen, s: State, cursor: number): string {
   const r = screenBox(scr, s, "New icon-generator.json");
   const rows = newRows(s);
   let y = r.y;
-  scr.text(r.x, y++, "No icon-generator.json next to nsh.json. Nothing is written until Save.", {}, r.w);
+  const why =
+    s.loadedText === null
+      ? `No ${configName(s)} next to nsh.json.`
+      : `${configName(s)} does not parse; Save replaces it.`;
+  scr.text(r.x, y++, `${why} Nothing is written until Save.`, {}, r.w);
   y++;
   rows.forEach((row, i) => {
     if (row.id === "new.continue") y++;

@@ -81,6 +81,7 @@ function loaded(s: State, ev: Extract<Event, { kind: "loaded" }>): Out {
   const base: State = {
     ...s,
     app: ev.app,
+    loadedText: ev.text,
     edit: null,
     dialog: null,
     focus: { pane: "settings", row: 0, top: 0, open: null },
@@ -113,7 +114,6 @@ function startNew(s: State): Out {
     mode: { kind: "new", cursor: 0 },
     draft,
     saved: null,
-    loadedText: null,
     source: png ? { kind: "loading", path: png } : { kind: "none" },
   };
   return [state, png ? [loadSource(state, png)] : []];
