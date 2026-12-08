@@ -202,6 +202,22 @@ describe("generate and check", () => {
     expect(await readFile(join(app, "nsh.json"))).toEqual(await readFile(fixture("app/nsh.json")));
   });
 
+  test("a UTF-8 BOM in nsh.json and the config is read and kept", async () => {
+    const app = await tmpCopy("app");
+    const bom = async (f: string, edit = (t: string) => t) =>
+      writeFile(join(app, f), "\uFEFF" + edit(await readFile(join(app, f), "utf8")));
+    await bom("nsh.json");
+    await bom("icon-generator.json");
+    expect((await run("check", "--cwd", app)).code).toBe(0);
+    // A new background changes nsh.json's "icon", so generate rewrites the file.
+    await bom("icon-generator.json", (t) => t.slice(1).replace("#315bd6", "#000000"));
+    const r = await run("generate", "--cwd", app);
+    expect([r.stderr, r.stdout]).toEqual(["", expect.stringContaining('updated    nsh.json "icon"')]);
+    const text = await readFile(join(app, "nsh.json"), "utf8");
+    expect(text.startsWith("\uFEFF{")).toBe(true);
+    expect(JSON.parse(text.slice(1)).icon.android.background).toBe("#000000");
+  });
+
   test("--format github prints annotations", async () => {
     const app = await tmpCopy("app");
     await rm(join(app, ICONS, "ios.png"));

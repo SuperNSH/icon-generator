@@ -28,13 +28,18 @@ export async function loadConfig(ctx: Ctx): Promise<Loaded> {
   }
   let json: unknown;
   try {
-    json = JSON.parse(text);
+    json = JSON.parse(splitBom(text)[1]);
   } catch (e) {
     throw new Fatal(`${display(ctx, ctx.configPath)} is not valid JSON: ${(e as Error).message}`);
   }
   const r = parseConfig(json);
   if ("errors" in r) throw new Fatal(r.errors.map((e) => e.message).join("\n"));
   return { raw: r.config, config: resolveConfig(r.config), configDir: dirname(ctx.configPath) };
+}
+
+// JSON.parse refuses a UTF-8 BOM; editors on Windows write one. Returns [bom, rest] so a write can keep it.
+export function splitBom(text: string): [string, string] {
+  return text.startsWith("\uFEFF") ? ["\uFEFF", text.slice(1)] : ["", text];
 }
 
 // A path as the user sees it: relative to --cwd, with "/".

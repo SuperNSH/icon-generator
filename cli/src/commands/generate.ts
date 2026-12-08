@@ -28,7 +28,7 @@ import { measureMark } from "../io/measure";
 import { OpaqueError, encodePng } from "../io/png";
 import { initRenderer, render } from "../io/render";
 import { fileLine, problemLines, summary } from "../output";
-import { Fatal, display, loadConfig, lockPath, type Ctx } from "./load";
+import { Fatal, display, loadConfig, lockPath, splitBom, type Ctx } from "./load";
 import { fileRules, nshIconFiles } from "./nshfiles";
 
 interface Rendered {
@@ -45,9 +45,10 @@ export async function run(args: string[], ctx: Ctx): Promise<number> {
   const assets = await loadAssets(config, configDir);
   const outDir = join(configDir, config.out);
   const nshPath = join(configDir, config.nshJson);
-  const nshText = await readFile(nshPath, "utf8").catch(() => {
+  const rawNsh = await readFile(nshPath, "utf8").catch(() => {
     throw new Fatal(`nsh.json not found at ${display(ctx, nshPath)} (set "nshJson" in icon-generator.json)`);
   });
+  const [bom, nshText] = splitBom(rawNsh);
   const existing = readNshIcon(nshText).icon;
 
   const jobs = composeAll(config, assets);
@@ -109,7 +110,7 @@ export async function run(args: string[], ctx: Ctx): Promise<number> {
   const lockText = formatLock(lock);
   if (!dry) await writeIfChanged(lockFile, new TextEncoder().encode(lockText));
   if (patched.changed) {
-    if (!dry) await writeFile(nshPath, patched.text);
+    if (!dry) await writeFile(nshPath, bom + patched.text);
     lines.push(fileLine(dry ? "would update" : "updated", `${display(ctx, nshPath)} "icon"`));
     if (typeof existing === "string") lines.push('replaced the single-PNG "icon" with the per-platform object');
   }

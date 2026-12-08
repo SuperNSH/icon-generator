@@ -529,7 +529,7 @@ Runtime: `@resvg/resvg-wasm` (2.6.2 today; it exports `./index_bg.wasm`), `fast-
 - Without `--source`: if nsh.json `icon` is a string ending in `.png`, use it as the source and say so; otherwise exit 2 with `give the mark: supernsh-icon-generator init --source logo.svg`.
 - Refuses to overwrite without `--force` (exit 2). Writes through `formatConfig` and prints `wrote icon-generator.json; next: supernsh-icon-generator generate`.
 
-**`generate`**: write every managed output, the lock and nsh.json `icon`.
+**`generate`**: write every managed output, the lock and nsh.json `icon`. A leading UTF-8 BOM in nsh.json or the config is skipped when parsing and kept when nsh.json is rewritten.
 1. Load + validate config (exit 2 on errors, all listed). Load assets; parse marks (exit 2 on refusal).
 2. Measure mark metrics (3.3). Compose all jobs. Render, encode. Run pixel and analytic rules on the in-memory results, and the file rules (5.5 C) on the files unmanaged platforms' keys name, so generate reports what check would.
 3. Write files whose bytes changed; remove files the old lock listed and the new one does not, unless the new nsh.json `icon` still names them (a platform set to `false` keeps its key, so its old file stays). Write the lock if changed. Patch nsh.json if the `icon` value changed.

@@ -19,7 +19,7 @@ import { nshPaths } from "../core/nshjson";
 import { loadAssets, readIfExists } from "../io/files";
 import { sha256Hex } from "../io/hash";
 import { problemLines, summary } from "../output";
-import { display, loadConfig, lockPath, type Ctx } from "./load";
+import { display, loadConfig, lockPath, splitBom, type Ctx } from "./load";
 import { sortProblems } from "./generate";
 import { fileRules } from "./nshfiles";
 
@@ -94,7 +94,8 @@ export async function run(args: string[], ctx: Ctx): Promise<number> {
   }
 
   const nshPath = join(configDir, config.nshJson);
-  const nshText = await readFile(nshPath, "utf8").catch(() => null);
+  const rawNsh = await readFile(nshPath, "utf8").catch(() => null);
+  const nshText = rawNsh === null ? null : splitBom(rawNsh)[1];
   let nshJson: unknown = null;
   if (nshText === null)
     problems.push(
