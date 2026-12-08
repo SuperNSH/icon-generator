@@ -1,0 +1,10 @@
+.nsh/
+node_modules/
+.DS_Store
+*.log
+dist/
+cli/tests/.actual/
+examples/*/nsh.lock
+.zcode/
+.agents/
+.refs/

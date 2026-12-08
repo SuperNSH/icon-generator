@@ -1,0 +1,27 @@
+{
+  "name": "supernsh-icon-generator",
+  "version": "0.0.0",
+  "description": "Writes an NSH app's icons for every platform from one mark, and checks them.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "supernsh-icon-generator": "./src/cli.ts"
+  },
+  "dependencies": {
+    "@resvg/resvg-wasm": "2.6.2",
+    "fast-png": "8.0.0"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "@types/node": "26.6.6",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "typescript": "7.0.2"
+  },
+  "repository": "https://github.com/SuperNSH/icon-generator",
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc"
+  }
+}
