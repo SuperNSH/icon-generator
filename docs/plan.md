@@ -519,7 +519,7 @@ Runtime: `@resvg/resvg-wasm` (2.6.2 today; it exports `./index_bg.wasm`), `fast-
 | Code | Meaning |
 |---|---|
 | 0 | Done; for `check`: no errors (warnings allowed unless `--deny-warnings`) |
-| 1 | `check` found errors (or warnings with `--deny-warnings`); `generate` wrote files but its own output breaks an error rule (e.g. a size that puts the Android mark outside the safe circle) |
+| 1 | `check` found errors (or warnings with `--deny-warnings`); `generate` wrote files but its own output, or a file an unmanaged platform's key names, breaks an error rule (e.g. a size that puts the Android mark outside the safe circle) |
 | 2 | Could not run: usage error, config invalid, nsh.json unreadable or invalid JSON, source missing or refused, I/O failure |
 
 ### 5.3 Commands
@@ -531,8 +531,8 @@ Runtime: `@resvg/resvg-wasm` (2.6.2 today; it exports `./index_bg.wasm`), `fast-
 
 **`generate`**: write every managed output, the lock and nsh.json `icon`.
 1. Load + validate config (exit 2 on errors, all listed). Load assets; parse marks (exit 2 on refusal).
-2. Measure mark metrics (3.3). Compose all jobs. Render, encode. Run pixel and analytic rules on the in-memory results.
-3. Write files whose bytes changed; remove files the old lock listed and the new one does not. Write the lock if changed. Patch nsh.json if the `icon` value changed.
+2. Measure mark metrics (3.3). Compose all jobs. Render, encode. Run pixel and analytic rules on the in-memory results, and the file rules (5.5 C) on the files unmanaged platforms' keys name, so generate reports what check would.
+3. Write files whose bytes changed; remove files the old lock listed and the new one does not, unless the new nsh.json `icon` still names them (a platform set to `false` keeps its key, so its old file stays). Write the lock if changed. Patch nsh.json if the `icon` value changed.
 4. Print one line per file and the problems (same format as `check`). Exit 1 if any error rule failed (files are still written, so the demo can show the problem), else 0.
 - `--dry-run`: steps 1-2 only, then list what would change (`would write`, `would remove`, `would update nsh.json "icon"`); exit 0.
 - `--only <platform,...>` is not offered: a partial run would leave the lock describing a mix of inputs.
@@ -913,7 +913,7 @@ Later (1.5). For v0.1.0 the committed outputs of `cli/tests/fixtures/app` (8.5) 
 3. `check` exits 0 and prints `icon-generator: nsh.json and <n> files are current`.
 4. Each break exits 1 and names the id: delete `ios.png` (`output-missing`); append a byte to `web.png` (`output-modified`); edit `background` in the config (`stale-inputs`); hand-edit nsh.json `icon.macos` (`nsh-icon-drift`); set `icon` to a string (`nsh-icon-string`); add `icon.default` (`nsh-icon-unknown-key`); copy `fixtures/bad/ios-rgba.png` over `ios.png` and update the lock hash by hand in the test (`ios-alpha-channel` alone); same for `macos-square.png` (`macos-full-bleed`), `android-overflow.png`, `web-alpha.png`, `linux-1024.png` (`linux-too-large`); lock `geometry` set to 0 (`stale-geometry`).
 5. Switching background solid → linear writes `android/background.png` and nsh.json `background` becomes its path; back to solid removes the file.
-6. `platforms.web: false`: web key untouched in nsh.json, `web.png` removed only if the old lock listed it.
+6. `platforms.web: false`: web key untouched in nsh.json, `web.png` removed only if the old lock listed it and nsh.json no longer names it.
 7. `--format github` lines match `::error file=…,title=…::`.
 8. Exit 2 cases: missing config, invalid JSON config (all errors listed), source with `<text>`, unknown flag.
 9. `check` never writes: directory listing and mtimes unchanged.

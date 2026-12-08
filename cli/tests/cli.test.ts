@@ -171,8 +171,24 @@ describe("generate and check", () => {
     const r = await run("generate", "--cwd", app);
     expect(r.stdout).toContain("removed    assets/icons/web.png");
     expect((await json(join(app, "nsh.json"))).icon.web).toBe("hand/web.png");
-    // The hand-made file is missing: a file rule, reported by check.
-    expect(problemIds((await run("check", "--cwd", app)).stdout)).toEqual(["nsh-icon-file-missing"]);
+    // The hand-made file is missing: generate reports it as check does, with a fix generate cannot make.
+    expect([r.code, problemIds(r.stdout)]).toEqual([1, ["nsh-icon-file-missing"]]);
+    const c = await run("check", "--cwd", app);
+    expect(problemIds(c.stdout)).toEqual(["nsh-icon-file-missing"]);
+    expect(c.stdout).toContain('fix: give the path of an existing PNG, or remove "platforms.web": false');
+  });
+
+  test("a platform set to false keeps the generated file nsh.json still names", async () => {
+    const app = await tmpCopy("app");
+    await setJson(join(app, "icon-generator.json"), (c) => void (c.platforms = { windows: false }));
+    const r = await run("generate", "--cwd", app);
+    expect(r.code).toBe(0);
+    expect(r.stdout).not.toMatch(/^removed/m);
+    expect((await json(join(app, "nsh.json"))).icon.windows).toBe("assets/icons/windows.png");
+    expect(await readFile(join(app, ICONS, "windows.png"))).toEqual(
+      await readFile(fixture("app", ICONS, "windows.png")),
+    );
+    expect((await run("check", "--cwd", app)).code).toBe(0);
   });
 
   test("a lock naming a file outside out is refused, and generate removes nothing", async () => {

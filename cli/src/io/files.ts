@@ -37,15 +37,17 @@ export async function writeIfChanged(path: string, bytes: Uint8Array): Promise<b
   return true;
 }
 
-// Removes only files the old lock listed and the new one does not; returns them.
+// Removes files the old lock listed and the new one does not, except those in `keep` (absolute paths
+// nsh.json still names, e.g. under a platform set to false); returns them.
 export async function removeStale(
   oldLock: Lock | null,
   newLock: Lock,
   outDir: string,
+  keep: ReadonlySet<string>,
   dryRun = false,
 ): Promise<string[]> {
   if (!oldLock) return [];
-  const gone = Object.keys(oldLock.outputs).filter((f) => !(f in newLock.outputs));
+  const gone = Object.keys(oldLock.outputs).filter((f) => !(f in newLock.outputs) && !keep.has(join(outDir, f)));
   const removed: string[] = [];
   for (const f of gone) {
     const path = join(outDir, f);

@@ -29,6 +29,7 @@ import { OpaqueError, encodePng } from "../io/png";
 import { initRenderer, render } from "../io/render";
 import { fileLine, problemLines, summary } from "../output";
 import { Fatal, display, loadConfig, lockPath, type Ctx } from "./load";
+import { fileRules, nshIconFiles } from "./nshfiles";
 
 interface Rendered {
   job: OutputJob;
@@ -101,7 +102,9 @@ export async function run(args: string[], ctx: Ctx): Promise<number> {
     } else if (await writeIfChanged(path, r.png)) lines.push(fileLine("wrote", shown, r.job.size));
     else lines.push(fileLine("unchanged", shown));
   }
-  for (const f of await removeStale(oldLock, lock, outDir, dry))
+  const nshDir = join(nshPath, "..");
+  const keep = new Set(nshIconFiles(nshIcon).map((f) => join(nshDir, f.path)));
+  for (const f of await removeStale(oldLock, lock, outDir, keep, dry))
     lines.push(fileLine(dry ? "would remove" : "removed", display(ctx, join(outDir, f))));
   const lockText = formatLock(lock);
   if (!dry) await writeIfChanged(lockFile, new TextEncoder().encode(lockText));
@@ -119,6 +122,8 @@ export async function run(args: string[], ctx: Ctx): Promise<number> {
     ...rendered.flatMap((r) => r.problems),
     ...analyticRules(config, metrics, sourceSize ? { sourceSize } : {}),
     ...gapRules(config, nshJson),
+    // Unmanaged platforms' files: what check would report, so generate does not pass what check fails.
+    ...(await fileRules(ctx, nshIcon, nshPath, l, null, (p) => !config.platforms[p])),
   ];
   const { shown, ignored } = applyIgnore(sortProblems(all), config.ignore);
   for (const line of lines) ctx.out.stdout(line);

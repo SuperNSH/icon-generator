@@ -57,7 +57,7 @@ Every platform takes `size`, `offset`, `background` and `color`. `windows` and `
 | `inset` | 0..0.2 | The transparent gap around the body on each side, as a fraction of the canvas. |
 | `radius` | 0..0.5 | Corner radius as a fraction of the body side. Used by `rounded` only. |
 
-`false` means the platform is not managed here: nothing is written for it, its key in `nsh.json` is left as it is (or absent), and `check` runs only the `nsh.json` rules and the file rules on whatever file that key names. Use it when a platform's icon is drawn by hand.
+`false` means the platform is not managed here: nothing is written for it, its key in `nsh.json` is left as it is (or absent), and `check` and `generate` run only the `nsh.json` rules and the file rules on whatever file that key names. A file generate wrote earlier stays while that key still names it; once the key points elsewhere, the next `generate` removes it. Use it when a platform's icon is drawn by hand.
 
 ### Precedence
 
