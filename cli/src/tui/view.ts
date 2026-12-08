@@ -437,8 +437,11 @@ function dialog(scr: Screen, s: State): string {
   const w = Math.min(72, s.size.cols - 4);
   const inner = w - 4;
   const lines: Line[] = [];
+  // Wrapped lines keep the first line's indent, as generate's "fix:" lines need.
   const add = (text: string, style?: Style) => {
-    for (const l of wrap(text, inner)) lines.push(style ? { text: l, style } : { text: l });
+    const pad = " ".repeat(text.length - text.trimStart().length);
+    for (const l of wrap(text.trimStart(), inner - pad.length))
+      lines.push(style ? { text: pad + l, style } : { text: pad + l });
   };
   let title = "";
   let top = 0;
