@@ -4,7 +4,7 @@ import { initRenderer } from "../io/render";
 import type { Out } from "../output";
 import type { Graphics } from "./caps";
 import { perform } from "./effects";
-import { run, type Program } from "./loop";
+import { FORCED_QUIT, run, type Program } from "./loop";
 import { initialState, type Effect, type Event, type State } from "./state";
 import { openTerm } from "./term";
 import { update } from "./update";
@@ -35,7 +35,12 @@ export async function interactive(opts: InteractiveOptions, out: Out): Promise<n
   const { code, state } = await run(program, term, leftover);
   // After "save and quit" the outcome belongs in the scrollback.
   if (state.dialog?.kind === "saved") for (const line of state.dialog.lines) out.stdout(line);
-  if (state.eof && state.app && state.mode.kind === "edit" && formatConfig(state.draft) !== state.saved)
+  if (
+    (state.eof || code === FORCED_QUIT) &&
+    state.app &&
+    state.mode.kind === "edit" &&
+    formatConfig(state.draft) !== state.saved
+  )
     out.stderr(`icon-generator: unsaved changes in ${state.app.configPath} were not saved`);
   return code;
 }

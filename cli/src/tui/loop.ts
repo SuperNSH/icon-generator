@@ -23,6 +23,9 @@ export type EngineEvent =
 
 // A lone ESC is the Escape key once this long passes without the rest of a sequence.
 const ESC_MS = 50;
+// A second Ctrl+C this soon after the first ends the program whatever is on screen.
+const CTRL_C_MS = 1000;
+export const FORCED_QUIT = 130;
 
 // Events in, frames out; effects run one at a time after the frame that caused them is written.
 export function run<S, E, F>(
@@ -38,6 +41,7 @@ export function run<S, E, F>(
     let done = false;
     let busy = false;
     let escTimer: ReturnType<typeof setTimeout> | undefined;
+    let lastCtrlC = -Infinity;
 
     const finish = (code: number) => {
       done = true;
@@ -88,6 +92,16 @@ export function run<S, E, F>(
       void pump();
     }
     const keys = (ks: Key[]) => {
+      for (let i = 0; i < ks.length; i++) {
+        if (!ks[i]!.ctrl || ks[i]!.name !== "c") continue;
+        const now = Date.now();
+        if (now - lastCtrlC < CTRL_C_MS) {
+          if (i > 0) dispatch({ kind: "keys", keys: ks.slice(0, i) });
+          if (!done) finish(FORCED_QUIT);
+          return;
+        }
+        lastCtrlC = now;
+      }
       if (ks.length > 0) dispatch({ kind: "keys", keys: ks });
     };
     const feed = (chunk: string) => {

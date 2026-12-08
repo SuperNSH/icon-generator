@@ -527,5 +527,6 @@ const HELP: [string, string][] = [
   ["p", "problems list; i ignores a warning there"],
   ["Ctrl+S  s", "save and generate"],
   ["q  Ctrl+C", "quit (asks when there are unsaved changes)"],
+  ["Ctrl+C Ctrl+C", "quit now, discarding changes"],
   ["?", "this help"],
 ];

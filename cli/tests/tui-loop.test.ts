@@ -145,6 +145,23 @@ test("a throwing effect is logged and the loop goes on; end of input is eof", as
   expect(t.closes).toBe(1);
 });
 
+test("two Ctrl+C within a second quit with 130 even when an effect never ends", async () => {
+  const t = fakeTerm();
+  const done = run(
+    program(() => new Promise<void>(() => {})),
+    t.term,
+    "",
+  );
+  t.send("w");
+  await tick();
+  t.send("\x03");
+  t.send("\x03");
+  const { code, state } = await done;
+  expect(code).toBe(130);
+  expect(state.events).toEqual(["w", "c"]);
+  expect(t.closes).toBe(1);
+});
+
 test("a lone ESC arrives after 50 ms; a resize repaints in full", async () => {
   const t = fakeTerm();
   const done = run(

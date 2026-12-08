@@ -65,7 +65,7 @@ The problems are the rules `generate` reports, predicted from the config before 
 | `p` | problems list; `i` there ignores a warning |
 | `s`, Ctrl+S | Save |
 | `q` | quit; asks when there are unsaved changes (`s` save and quit, `d` discard, Esc stay) |
-| Ctrl+C | cancels a text field or closes a dialog, else as `q`; in the quit dialog, discards and quits. Two always end the program. |
+| Ctrl+C | cancels a text field or closes a dialog, else as `q`; in the quit dialog, discards and quits. A second Ctrl+C within a second ends the program at once, whatever is open, discarding unsaved changes (stderr says so). |
 | `?` | help |
 
 In a text field: Enter keeps, Esc cancels, ←/→, Home/End (Ctrl+A/Ctrl+E), Backspace, Del, Ctrl+U clears, Tab completes a path, paste works. No key uses Alt.
@@ -74,7 +74,7 @@ In a text field: Enter keeps, Esc cancels, ←/→, Home/End (Ctrl+A/Ctrl+E), Ba
 
 Save shows what changes in `icon-generator.json`, the files `generate` will write and the errors that will remain. Enter writes the config (only when it changed: Save with no changes regenerates the icons and leaves the file byte for byte, BOM included) and runs `generate`'s own code with the same files, lock, `nsh.json` patch, problems and exit code as `supernsh-icon-generator generate --cwd <dir>`. Its output is shown as the command prints it. If the config could not be written, nothing else runs and the changes stay unsaved. If `nsh.json` is missing, Save says so and writes nothing.
 
-Exit codes: 0 after a quit, saved or not; 2 when interactive mode could not start; 130, 143 or 129 after SIGINT, SIGTERM or SIGHUP from outside. The terminal is restored on every path (normal screen, cursor, echo).
+Exit codes: 0 after a quit, saved or not; 130 after two Ctrl+C; 2 when interactive mode could not start; 130, 143 or 129 after SIGINT, SIGTERM or SIGHUP from outside. The terminal is restored on every path (normal screen, cursor, echo).
 
 ## Pictures
 
