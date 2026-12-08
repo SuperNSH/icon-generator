@@ -82,6 +82,9 @@ jobs:
         with:
           name: binaries
           path: dist
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
       - name: The binary checks and regenerates the fixture app byte for byte
         shell: bash
         run: |
@@ -94,6 +97,9 @@ jobs:
           rm -rf "$work/assets/icons"
           "$bin" generate --cwd "$work"
           diff -r cli/tests/fixtures/app "$work"
+      - name: Interactive mode saves what generate writes, and never waits without a terminal
+        shell: bash
+        run: bun cli/tests/pty-smoke.ts "dist/supernsh-icon-generator-${{ matrix.bin }}"
 
   demo-check:
     runs-on: ubuntu-latest
