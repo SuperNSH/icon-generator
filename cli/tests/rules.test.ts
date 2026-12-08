@@ -97,6 +97,18 @@ describe("pixelRules", () => {
     expect(ids(pixelRules(target("android", "monochrome"), decoded(smallOver)))).toEqual(["android-safe-zone"]);
   });
 
+  test("an unmanaged platform's problem names a fix by hand, not generate alone", () => {
+    const opaque = image(1024, 1024, [49, 91, 214, 255]);
+    const [p] = pixelRules({ ...target("ios"), managed: false }, decoded(opaque, 6));
+    expect(p!.fix).toBe(
+      'flatten the PNG to RGB with no alpha channel, or remove "platforms.ios": false and run supernsh-icon-generator generate',
+    );
+    const [w] = pixelRules({ ...target("linux"), managed: false }, decoded(image(1024, 1024, [0, 0, 0, 0])));
+    expect(w!.fix).toMatch(/^give 512 px, or remove "platforms.linux": false/);
+    const [a] = nsh({ ...expected, linux: { foreground: "a.png" } });
+    expect(a!.fix).toMatch(/^set "icon.linux" to a PNG path, or remove "platforms.linux": false/);
+  });
+
   test("ios-alpha-channel: RGBA, grey+alpha, RGB with tRNS", () => {
     const opaque = image(1024, 1024, [49, 91, 214, 255]);
     expect(pixelRules(target("ios"), decoded(opaque, 2))).toEqual([]);

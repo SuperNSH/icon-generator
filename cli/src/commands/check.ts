@@ -11,22 +11,17 @@ import {
   gapRules,
   nshRules,
   parseLock,
-  pixelRules,
   readNshIcon,
   type Lock,
-  type Platform,
   type Problem,
 } from "../core";
 import { nshPaths } from "../core/nshjson";
-import type { PixelTarget } from "../core/rules";
 import { loadAssets, readIfExists } from "../io/files";
 import { sha256Hex } from "../io/hash";
-import { decodePng } from "../io/png";
 import { problemLines, summary } from "../output";
 import { display, loadConfig, lockPath, type Ctx } from "./load";
 import { sortProblems } from "./generate";
-
-const SIG = [137, 80, 78, 71, 13, 10, 26, 10];
+import { fileRules } from "./nshfiles";
 
 function p(id: string, severity: Problem["severity"], message: string, fix: string, file?: string): Problem {
   return file ? { id, severity, message, fix, file } : { id, severity, message, fix };
@@ -135,65 +130,4 @@ export async function run(args: string[], ctx: Ctx): Promise<number> {
   for (const line of problemLines(shown, ctx.format, ctx.cwd)) ctx.out.stdout(line);
   ctx.out.stdout(summary(shown, ignored));
   return failed ? 1 : 0;
-}
-
-async function fileRules(
-  ctx: Ctx,
-  icon: unknown,
-  nshPath: string,
-  l: Awaited<ReturnType<typeof loadConfig>>,
-  lock: Lock | null,
-): Promise<Problem[]> {
-  if (typeof icon !== "object" || icon === null || Array.isArray(icon)) return [];
-  const nshDir = join(nshPath, "..");
-  const targets: { platform: Platform; role: PixelTarget["role"]; path: string }[] = [];
-  const obj = icon as Record<string, unknown>;
-  for (const platform of PLATFORMS) {
-    const v = obj[platform];
-    if (typeof v === "string")
-      targets.push({ platform, role: platform === "android" ? "foreground" : "icon", path: v });
-    else if (platform === "android" && typeof v === "object" && v !== null) {
-      const a = v as Record<string, unknown>;
-      for (const role of ["foreground", "background", "monochrome"] as const) {
-        const f = a[role];
-        if (typeof f === "string" && !(role === "background" && f.startsWith("#")))
-          targets.push({ platform, role, path: f });
-      }
-    }
-  }
-  const out: Problem[] = [];
-  for (const t of targets) {
-    const abs = join(nshDir, t.path);
-    const file = display(ctx, abs);
-    const bytes = await readIfExists(abs);
-    if (!bytes) {
-      out.push({
-        ...p("nsh-icon-file-missing", "error", `${file} does not exist.`, "run supernsh-icon-generator generate", file),
-        platform: t.platform,
-      });
-      continue;
-    }
-    if (!SIG.every((b, i) => bytes[i] === b)) {
-      out.push({
-        ...p("nsh-icon-not-png", "error", `${file} is not a PNG file.`, "give a PNG", file),
-        platform: t.platform,
-      });
-      continue;
-    }
-    const placement = l.config.platforms[t.platform] ?? null;
-    out.push(
-      ...pixelRules(
-        {
-          platform: t.platform,
-          role: t.role,
-          file,
-          managed: placement !== null,
-          placement: lock ? placement : null,
-          metrics: lock && placement ? lock.mark : null,
-        },
-        decodePng(bytes),
-      ),
-    );
-  }
-  return out;
 }

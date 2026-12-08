@@ -99,6 +99,25 @@ function problem(
 }
 
 const GENERATE = "run supernsh-icon-generator generate";
+
+// generate never touches a platform set to false, so its problems need a fix by hand.
+const MANUAL: Record<string, string> = {
+  "ios-size": "give a 1024x1024 PNG",
+  "macos-size": "give a 1024x1024 PNG",
+  "ios-alpha-channel": "flatten the PNG to RGB with no alpha channel",
+  "android-background-transparent": "give an opaque PNG",
+  "nsh-icon-file-missing": "give the path of an existing PNG",
+  "nsh-icon-android-png": 'set "icon.android" to { foreground, background, monochrome }',
+  "nsh-icon-android-layers": 'give "icon.android" a foreground PNG and a "#rrggbb" or PNG background',
+  "nsh-icon-android-no-monochrome": 'add "icon.android.monochrome", a one-colour PNG',
+};
+
+export function unmanagedFix(id: string, fix: string, platform: Platform): string {
+  if (!fix.includes(GENERATE)) return fix;
+  const tail = `, or ${GENERATE}`;
+  const manual = fix.endsWith(tail) ? fix.slice(0, -tail.length) : (MANUAL[id] ?? "fix the file by hand");
+  return `${manual}, or remove "platforms.${platform}": false and ${GENERATE}`;
+}
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
@@ -233,6 +252,7 @@ export function nshRules(nshText: string, config: ResolvedConfig, expected: NshI
         ),
       );
   }
+  for (const x of out) if (x.platform && !config.platforms[x.platform]) x.fix = unmanagedFix(x.id, x.fix, x.platform);
   if (typeof icon.ios === "string" && icon.ios === icon.macos)
     out.push(
       problem(
@@ -645,6 +665,7 @@ function finish(t: PixelTarget, out: Problem[]): Problem[] {
     platform: t.platform,
     file: t.file,
     severity: !t.managed && !HARD.has(p.id) ? "warn" : p.severity,
+    fix: t.managed ? p.fix : unmanagedFix(p.id, p.fix, t.platform),
   }));
 }
 

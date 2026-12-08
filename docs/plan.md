@@ -573,7 +573,7 @@ error  stale-inputs        icon-generator.json or its source changed after the l
 - Upgrading the tool without a `GEOMETRY` bump keeps locks valid; with a bump, `check` says `stale-geometry: generated with geometry 1, this version draws geometry 2; run generate`.
 
 ### 5.5 Rules
-Severity `error` fails `check`; `warn` does not (unless `--deny-warnings`) and can be silenced by id in `ignore`. "Managed" = platform not `false` in the config. File rules (C) run on whatever file nsh.json references for that platform, managed or not, because the platform rule holds either way. On an unmanaged platform a C rule is reported as a warning unless it is a hard failure (store rejection, NSH or Flatpak refusing the file, the macOS 26 plate): `ios-size`, `ios-alpha-channel`, `macos-full-bleed`, `linux-too-large`, `android-background-transparent`. A hand-made file may break a guideline on purpose (art in the Android bleed, a transparent favicon, artwork past Apple's squircle); `check` must not fail it. Group A rules stay errors everywhere.
+Severity `error` fails `check`; `warn` does not (unless `--deny-warnings`) and can be silenced by id in `ignore`. "Managed" = platform not `false` in the config. File rules (C) run on whatever file nsh.json references for that platform, managed or not, because the platform rule holds either way. On an unmanaged platform a C rule is reported as a warning unless it is a hard failure (store rejection, NSH or Flatpak refusing the file, the macOS 26 plate): `ios-size`, `ios-alpha-channel`, `macos-full-bleed`, `linux-too-large`, `android-background-transparent`. Their fix never says only "run generate" (generate leaves the platform alone): it names the change by hand, then `or remove "platforms.<p>": false and run supernsh-icon-generator generate`. A hand-made file may break a guideline on purpose (art in the Android bleed, a transparent favicon, artwork past Apple's squircle); `check` must not fail it. Group A rules stay errors everywhere.
 
 **A. nsh.json**
 | id | sev | condition | message (abridged) |
@@ -794,7 +794,7 @@ icon-generator/
     tsconfig.json                target es2024, lib [ES2023] (4.1), module preserve, moduleResolution bundler, strict, noEmit, allowImportingTsExtensions false, skipLibCheck, types [bun, node], resolveJsonModule; include src/**/*.ts, tests/**/*.ts
     src/
       cli.ts
-      commands/init.ts generate.ts check.ts load.ts   load.ts: config loading and the exit-2 error shared by the commands
+      commands/init.ts generate.ts check.ts load.ts nshfiles.ts   load.ts: config loading and the exit-2 error shared by the commands; nshfiles.ts: the PNGs nsh.json names and their file rules, shared by check and generate
       core/types.ts color.ts config.ts svg.ts geometry.ts shapes.ts compose.ts nshjson.ts rules.ts lock.ts preview.ts paths.ts index.ts
       io/render.ts png.ts files.ts hash.ts measure.ts
       output.ts                  text/github formatting of files and problems
