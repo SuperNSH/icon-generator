@@ -82,7 +82,8 @@ export function parseLock(text: string): Lock {
     throw new LockError("the lock has no mark metrics");
   if (typeof o.outputs !== "object" || o.outputs === null) throw new LockError("the lock has no outputs");
   const unknown = Object.keys(o.outputs).find((f) => !OUTPUT_FILES.includes(f));
-  if (unknown !== undefined) throw new LockError(`the lock lists ${JSON.stringify(unknown)}, which generate never writes`);
+  if (unknown !== undefined)
+    throw new LockError(`the lock lists ${JSON.stringify(unknown)}, which generate never writes`);
   if (typeof o.nshIcon !== "object" || o.nshIcon === null) throw new LockError("the lock has no nshIcon");
   return o as Lock;
 }
