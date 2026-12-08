@@ -68,9 +68,12 @@ bump() {
   local tmp
   tmp=$(mktemp)
   jq --arg v "$1" '.version = $v' cli/package.json > "$tmp" && mv "$tmp" cli/package.json
+  # The root nsh.json is the nshm manifest the demo imports core through; it carries the same version.
+  jq --arg v "$1" '.version = $v' nsh.json > "$tmp" && mv "$tmp" nsh.json
   # README's CLI downloads are pinned to a version; the demo downloads use releases/latest.
   sed -E "s#releases/download/v[0-9][^/]*/#releases/download/v$1/#g" README.md > "$tmp" && mv "$tmp" README.md
   [ "$(jq -r .version cli/package.json)" = "$1" ] || { echo "cli/package.json is not $1" >&2; exit 1; }
+  [ "$(jq -r .version nsh.json)" = "$1" ] || { echo "nsh.json is not $1" >&2; exit 1; }
 }
 
 case ${1:-} in
