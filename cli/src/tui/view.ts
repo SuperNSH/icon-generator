@@ -220,13 +220,13 @@ function completionsBox(scr: Screen, s: State, x: number, y: number): void {
   const items = s.edit?.completions;
   if (!items) return;
   const head = items[0]?.replace(/[^/\\]*\/?$/, "") ?? "";
-  const max = Math.max(4, s.size.rows - y - 4);
+  // Borders and a "more" line: the box ends above the key row.
+  const max = Math.max(1, s.size.rows - y - 4);
   const shown = items.slice(0, max).map((i) => i.slice(head.length));
   if (items.length > max) shown.push(`${items.length - max} more`);
   const w = Math.min(s.size.cols - x - 1, Math.max(30, ...shown.map((l) => textWidth(l) + 4)));
-  scr.box(x, y, w, shown.length + 4, head || "./");
+  scr.box(x, y, w, shown.length + 2, head || "./");
   shown.forEach((l, i) => scr.text(x + 2, y + 1 + i, l, {}, w - 3));
-  scr.text(x + 2, y + shown.length + 2, "Tab complete  Esc cancel", DIM, w - 3);
 }
 
 function covered(s: State): boolean {

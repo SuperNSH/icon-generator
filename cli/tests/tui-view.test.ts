@@ -79,6 +79,17 @@ test("the equivalent command names a config that is not icon-generator.json", ()
   expect(command(s, APP, APP + "/icon-generator.json")).toBe("supernsh-icon-generator generate --cwd app");
 });
 
+test("a long completion list ends above the key row at 60x20", () => {
+  let [s] = press(editing({ cols: 60, rows: 20 }), "enter");
+  const items = Array.from({ length: 30 }, (_, i) => `${i % 2 ? "art" : "brand"}/mark-${i}.svg`);
+  [s] = update(s, { kind: "completions", row: "source", items });
+  const scr = view(s);
+  expect(line(scr, scr.rows - 1)).toContain("Tab complete");
+  const bottom = Array.from({ length: scr.rows }, (_, y) => line(scr, y)).findLastIndex((l) => l.includes("└──"));
+  expect(bottom).toBeLessThan(scr.rows - 1);
+  expect(line(scr, bottom - 1)).toContain("more");
+});
+
 function boxed(scr: Screen, w: number): boolean {
   const x = Math.floor((scr.cols - w) / 2);
   let top = -1;
