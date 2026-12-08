@@ -1,10 +1,13 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, setDefaultTimeout, test } from "bun:test";
 import { copyFile, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { main } from "../src/cli";
 import { readNshIcon } from "../src/core";
 import { sha256Hex } from "../src/io/hash";
 import { fixture, tmpCopy } from "./helpers";
+
+// Each generate renders eight PNGs; a slow CI runner takes over bun's 5 s default for two of them.
+setDefaultTimeout(60_000);
 
 async function run(...argv: string[]): Promise<{ code: number; stdout: string; stderr: string }> {
   const out: string[] = [];
