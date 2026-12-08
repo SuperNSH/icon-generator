@@ -1,0 +1,66 @@
+name: Publish (Manual)
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag, such as v0.1.0"
+        required: true
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag }}
+  BUN_VERSION: 1.4.4
+
+jobs:
+  binaries:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+
+      - name: Check the versions match the tag
+        run: |
+          version=${TAG#v}
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "$TAG is not a version tag"; exit 1; }
+          v=$(jq -er .version cli/package.json)
+          [ "$v" = "$version" ] || { echo "cli/package.json is $v, not $version"; exit 1; }
+          grep -qE "^## \[?${version//./\\.}(\]| )" CHANGELOG.md || { echo "CHANGELOG.md has no $version entry"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - run: scripts/build-binaries.sh
+
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+
+      - name: The uploaded Linux binary verifies and runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/dl" && cd "$RUNNER_TEMP/dl"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p 'supernsh-icon-generator-linux-x64*'
+          sha256sum -c supernsh-icon-generator-linux-x64.sha256
+          chmod +x supernsh-icon-generator-linux-x64
+          [ "$(./supernsh-icon-generator-linux-x64 --version)" = "$VERSION" ]
