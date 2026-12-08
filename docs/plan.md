@@ -427,7 +427,7 @@ export function patchNshJson(text: string, icon: NshIcon): { text: string; chang
 
 ### 4.7 Composition (`geometry.ts`, `shapes.ts`, `compose.ts`)
 ```ts
-export const GEOMETRY = 1;
+export const GEOMETRY = 2; // 2: the mark is clipped to a shaped plate
 export function placeMark(body: { x: number; y: number; side: number }, p: ResolvedPlacement, viewBox: [number, number, number, number]): { transform: string; side: number; cx: number; cy: number };
 export function reachPx(metrics: MarkMetrics, platform: ResolvedPlatform): number;   // 3.3
 export function maxSize(metrics: MarkMetrics, platform: ResolvedPlatform, limitPx: number): number; // largest size keeping reachPx <= limitPx, floor to 0.01
@@ -443,11 +443,14 @@ Every document has the same skeleton, so goldens and diffs read alike:
 <svg xmlns="http://www.w3.org/2000/svg" width="S" height="S" viewBox="0 0 S S">
   <defs> clip paths, gradients, tint filter, mark clip (V) </defs>
   <g id="body"> background paint clipped to the body shape (absent for Android layers) </g>
-  <g id="mark" filter="url(#tint)" color="#rrggbb">
-    <g transform="…" clip-path="url(#v)"> embedded mark </g>
+  <g clip-path="url(#plate)">   (only when the body is a shape smaller than the canvas: macOS, Windows, Linux)
+    <g id="mark" filter="url(#tint)" color="#rrggbb">
+      <g transform="…" clip-path="url(#v)"> embedded mark </g>
+    </g>
   </g>
 </svg>
 ```
+The plate clip keeps a mark that is larger than the body (legal sizes and offsets allow it) off the transparent corners, where macOS, Windows and Linux would otherwise show it.
 Numbers are printed with at most 3 decimals, trailing zeros removed (`fmt(n)` in geometry.ts), so output is stable across JS engines. The mark's `scale(k)` is the exception: it keeps 6 decimals, because 3 would move a mark drawn in 2048-unit space by a pixel.
 
 ### 4.8 Lock (`lock.ts`)

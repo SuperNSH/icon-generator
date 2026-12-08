@@ -17,7 +17,7 @@ import {
 import { measureMark } from "../src/io/measure";
 import { decodePng, encodePng } from "../src/io/png";
 import { initRenderer, render } from "../src/io/render";
-import { fixture, maxAlphaDistance, px } from "./helpers";
+import { alphaBox, fixture, maxAlphaDistance, px } from "./helpers";
 
 const MARKS = ["disc.svg", "square.svg", "wide.svg", "stroke.svg", "color.svg", "logo.png"];
 
@@ -172,6 +172,20 @@ describe("rendering", () => {
       expect(Math.abs(m.reach - ms[0]!.reach)).toBeLessThanOrEqual(0.002);
       expect(within(m.box, ms[0]!.box, 0.002)).toBe(true);
     }
+  });
+
+  test("a mark larger than a shaped plate stays on the plate", async () => {
+    const r = parseConfig({
+      version: 1,
+      source: "square.svg",
+      background: "#315bd6",
+      platforms: { macos: { size: 1, offset: [0.2, 0] }, windows: { size: 1, offset: [0.25, 0.25] } },
+    });
+    if ("errors" in r) throw new Error(r.errors[0]!.message);
+    const jobs = composeAll(resolveConfig(r.config), await assetsFor("square.svg"));
+    const box = (id: string) => alphaBox(render(jobs.find((j) => j.id === id)!.svg, 1024), 8);
+    expect(box("macos")).toEqual([100, 100, 923, 923]);
+    expect(box("windows")).toEqual([64, 64, 959, 959]);
   });
 
   test("same input, same bytes", async () => {

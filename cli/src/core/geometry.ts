@@ -2,7 +2,7 @@
 import type { MarkMetrics, Platform, ResolvedPlacement, ResolvedPlatform } from "./types";
 
 // Bumped by any change that alters composed SVG output; the committed outputs change in the same commit.
-export const GEOMETRY = 1;
+export const GEOMETRY = 2;
 
 export const CANVAS: Record<Platform, number> = {
   android: 1024,

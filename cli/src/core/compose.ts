@@ -112,6 +112,9 @@ function iconJob(src: MarkSource, p: ResolvedPlatform, pre: string): OutputJob {
   const [bgDefs, fill] = paint(p.background, b, `${pre}bg`);
   const shape = shapeElement(p, b, fill);
   const m = markGroup(src, size, b, p, p.color, pre);
+  // A mark larger than a shaped plate is cut at the plate's edge, as the platforms' own masks would.
+  const clip = shape !== "" && !(p.shape === "square" && b.x <= 0 && b.side >= size);
+  if (clip) m.defs.push(`<clipPath id="${pre}plate">${shapeElement(p, b, "#000000")}</clipPath>`);
   return {
     id: p.platform,
     platform: p.platform,
@@ -123,7 +126,7 @@ function iconJob(src: MarkSource, p: ResolvedPlatform, pre: string): OutputJob {
       size,
       defs: [bgDefs, ...m.defs],
       body: shape ? `<g id="${pre}body">${shape}</g>` : null,
-      mark: m.g,
+      mark: clip ? `<g clip-path="url(#${pre}plate)">${m.g}</g>` : m.g,
     }),
   };
 }
