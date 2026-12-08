@@ -41,6 +41,14 @@ export function canonicalInputs(config: ResolvedConfig, assets: Assets): Uint8Ar
   return utf8(`${JSON.stringify(sortKeys({ config: rest, geometry: GEOMETRY }))}\n${a.kind}:${a.path}\n${source}`);
 }
 
+// Every file generate can write, relative to "out". A lock naming anything else is refused, so generate never removes it.
+export const OUTPUT_FILES: readonly string[] = [
+  "android/foreground.png",
+  "android/monochrome.png",
+  "android/background.png",
+  ...["ios", "macos", "windows", "linux", "web"].map((p) => `${p}.png`),
+];
+
 export function buildLock(input: {
   inputs: string;
   metrics: MarkMetrics;
@@ -73,6 +81,8 @@ export function parseLock(text: string): Lock {
   if (!mark || typeof mark.reach !== "number" || !Array.isArray(mark.box) || mark.box.length !== 4)
     throw new LockError("the lock has no mark metrics");
   if (typeof o.outputs !== "object" || o.outputs === null) throw new LockError("the lock has no outputs");
+  const unknown = Object.keys(o.outputs).find((f) => !OUTPUT_FILES.includes(f));
+  if (unknown !== undefined) throw new LockError(`the lock lists ${JSON.stringify(unknown)}, which generate never writes`);
   if (typeof o.nshIcon !== "object" || o.nshIcon === null) throw new LockError("the lock has no nshIcon");
   return o as Lock;
 }

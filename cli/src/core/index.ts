@@ -33,7 +33,7 @@ export { composeAll, composeMarkProbe, composePlatform } from "./compose";
 export { JsonError, buildNshIcon, patchNshJson, readNshIcon, tokenizeJson } from "./nshjson";
 export type { PixelTarget, RuleDef } from "./rules";
 export { RULES, analyticRules, applyIgnore, gapRules, nshRules, pixelRules } from "./rules";
-export { LockError, buildLock, canonicalInputs, formatLock, parseLock } from "./lock";
+export { LockError, OUTPUT_FILES, buildLock, canonicalInputs, formatLock, parseLock } from "./lock";
 export { dirnamePath, joinPath, relativePath, toPosix } from "./paths";
 export type { Scene, SceneId } from "./preview";
 export { SCENE_IDS, previewScenes } from "./preview";

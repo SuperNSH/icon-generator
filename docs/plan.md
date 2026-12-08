@@ -454,7 +454,7 @@ Numbers are printed with at most 3 decimals, trailing zeros removed (`fmt(n)` in
 ```ts
 export function canonicalInputs(config: ResolvedConfig, assets: Assets): Uint8Array; // the bytes 3.6 hashes; the CLI hashes them
 export function buildLock(input: { inputs: string; metrics: MarkMetrics; outputs: Record<string, { width: number; height: number; sha256: string }>; nshIcon: NshIcon }): Lock;
-export function parseLock(text: string): Lock;     // throws on unknown "lock" version
+export function parseLock(text: string): Lock;     // throws on unknown "lock" version or an output key not in OUTPUT_FILES
 export function formatLock(lock: Lock): string;
 ```
 
@@ -597,7 +597,7 @@ Severity `error` fails `check`; `warn` does not (unless `--deny-warnings`) and c
 | id | sev | condition |
 |---|---|---|
 | `lock-missing` | error | `<out>/icon-generator.lock.json` absent |
-| `lock-invalid` | error | unreadable, or `lock` version unknown |
+| `lock-invalid` | error | unreadable, `lock` version unknown, or an output that generate never writes (so a hand-edited lock cannot make generate delete a file outside `out`) |
 | `stale-inputs` | error | `inputs` differs (the message names the config, the source files and this version's defaults as the possible causes) |
 | `stale-geometry` | error | lock `geometry` ≠ `GEOMETRY` |
 | `output-missing` | error | a file the lock lists is absent |

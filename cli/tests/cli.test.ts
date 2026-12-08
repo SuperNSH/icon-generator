@@ -175,6 +175,17 @@ describe("generate and check", () => {
     expect(problemIds((await run("check", "--cwd", app)).stdout)).toEqual(["nsh-icon-file-missing"]);
   });
 
+  test("a lock naming a file outside out is refused, and generate removes nothing", async () => {
+    const app = await tmpCopy("app");
+    await setJson(join(app, ICONS, "icon-generator.lock.json"), (l) => {
+      l.outputs["../../nsh.json"] = l.outputs["web.png"];
+    });
+    expect(problemIds((await run("check", "--cwd", app)).stdout)).toContain("lock-invalid");
+    const r = await run("generate", "--cwd", app);
+    expect(r.stdout).not.toMatch(/^removed/m);
+    expect(await readFile(join(app, "nsh.json"))).toEqual(await readFile(fixture("app/nsh.json")));
+  });
+
   test("--format github prints annotations", async () => {
     const app = await tmpCopy("app");
     await rm(join(app, ICONS, "ios.png"));
