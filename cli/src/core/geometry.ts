@@ -1,4 +1,4 @@
-// Numbers of sections 2.3 and 3.4 of docs/plan.md live here and nowhere else.
+// Platform geometry (docs/platforms.md) lives here and nowhere else.
 import type { MarkMetrics, Platform, ResolvedPlacement, ResolvedPlatform } from "./types";
 
 // Bumped by any change that alters composed SVG output; the committed outputs change in the same commit.

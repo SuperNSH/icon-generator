@@ -42,7 +42,7 @@ import { Segmented } from "./ui/segmented";
 import { SliderField } from "./ui/slider";
 import { toast } from "./ui/toast";
 
-// Phones and the web have no project files to open (Q12).
+// Phones and the web have no project files to open.
 const FILES = platform.desktop && platform.os !== "web";
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 const input = "rounded-md border border-input bg-background px-2 py-1.5 font-mono text-xs text-foreground";

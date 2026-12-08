@@ -48,12 +48,22 @@ Six things NSH 0.8 cannot take (notification icon, iOS appearances, macOS Liquid
 
 ## How the demo imports core
 
-Default until the first CI run settles it (Q1 in the plan): option A. The repository root has an `nsh.json` that exports `cli/src/core/index.ts` as `supernsh-icon-generator/core`, and the demo depends on it by path (`"path": "../.."`). A path dependency with only `nsh.json` and no `Cargo.toml` has no precedent in the org; NSH's own message ("neither nsh.json nor Cargo.toml") says either is enough. A plain relative import of `../../cli/src/core` is not possible: NSH's bundler refuses imports outside the app directory. If option A fails `nsh check`, `nsh build` or `nsh package --target web`, the fallback is a generated copy of core in `examples/demo/src/core/` written by `scripts/sync-demo-core.sh`, with a CI diff gate. Record the outcome here.
+Option A, confirmed by CI on NSH 0.8.1 (https://github.com/SuperNSH/icon-generator/actions/runs/48008350781): `nsh check`, `nsh build`, `nsh test` and `nsh package` for all nine targets accept the path dependency. The repository root has an `nsh.json` that exports `cli/src/core/index.ts` as `supernsh-icon-generator/core`, and the demo depends on it by path (`"path": "../.."`). A path dependency with only `nsh.json` and no `Cargo.toml` has no precedent in the org; NSH's own message ("neither nsh.json nor Cargo.toml") says either is enough. A plain relative import of `../../cli/src/core` is not possible: NSH's bundler refuses imports outside the app directory. The fallback, if a later NSH refuses it, is a generated copy of core in `examples/demo/src/core/` with a CI diff gate.
 
 ## The demo's file system grant is `${homeDir}`
 
-The demo opens a project by its directory path and saves its `icon-generator.json`. The project can be anywhere in the user's home, so the grant is the home directory. The demo writes only the opened config: PNGs, the lock and `nsh.json` are written by `generate`, so they never disagree. Default until CI settles it (Q8): whether NSH 0.8.1 accepts `${homeDir}` as a grant and packages it on Android, the iOS simulator and the web. Record the outcome here.
+The demo opens a project by its directory path and saves its `icon-generator.json`. The project can be anywhere in the user's home, so the grant is the home directory. The demo writes only the opened config: PNGs, the lock and `nsh.json` are written by `generate`, so they never disagree. NSH 0.8.1 accepts `${homeDir}` and packages it on all nine targets, Android, the iOS simulator and the web included (https://github.com/SuperNSH/icon-generator/actions/runs/48008350781).
 
 ## The continuous-corner curve
 
-Squircles (macOS bodies, iOS preview masks, `squircle` shapes) use three cubic Béziers per corner with the offsets of the widely used reconstruction of UIKit's continuous corners (PaintCode), radius 0.225 of the body. Apple does not publish the curve. Whether it is close enough for macOS 26's shape detection (Q5) is checked later, against the Apple Design Resources macOS template or screenshots on macOS 26; a corrected curve would bump `GEOMETRY`.
+Squircles (macOS bodies, iOS preview masks, `squircle` shapes) use three cubic Béziers per corner with the offsets of the widely used reconstruction of UIKit's continuous corners (PaintCode), radius 0.225 of the body. Apple does not publish the curve. Whether it is close enough for macOS 26's shape detection is not checked yet; that needs against the Apple Design Resources macOS template or screenshots on macOS 26; a corrected curve would bump `GEOMETRY`.
+
+## Not in v0.1.0
+
+Not built and not stubbed: no flag, type member or file exists for them until they are picked up.
+
+- CLI: a `preview` command; `check --strict` (re-render and compare pixels); `--format json`, `--quiet`, coloured output; `init --trim`.
+- Config: `image` backgrounds; a separate monochrome source; `platforms.macos.shadow`.
+- CI: launcher screenshots on macOS 26, Windows and Android, which would settle the open items in `docs/platforms.md` (the macOS 26 plate, the squircle curve, the Windows `.ico` sizes).
+- Demo: a web Download button; scenes for small iOS sizes, the Windows title bar and Explorer, a Linux app grid and an iOS home-screen web app.
+- Distribution: npm.

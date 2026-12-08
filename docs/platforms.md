@@ -25,7 +25,7 @@ What NSH does:
 
 Geometry (vendor: developer.android.com, adaptive icons): layers are 108 dp; launchers show the inner 72 dp through their mask; "the inner 66 dp is never clipped". A 66 dp square is not safe under a circular mask (its corners are 46.7 dp from the centre), so the rule `check` applies is the 66 dp circle: no pixel with alpha 8 or more further than 33 dp (312.9 px of 1024) from the centre. The monochrome layer is the mark's silhouette; Android 13+ uses only its alpha for themed icons.
 
-Q3 (entry names in an NSH 0.8.1 APK): settled for 0.8.0 by EasyQuran's APK, listed above. `inspect-package.sh android` asserts the same names on every master run; the first master run confirms 0.8.1.
+NSH 0.8.1 keeps these entry names (not obfuscated), plus `ic_launcher_background.png` per density when the background is an image (https://github.com/SuperNSH/icon-generator/actions/runs/48008350781).
 
 ## iOS and iPadOS
 
@@ -52,7 +52,7 @@ What NSH does: `AppIcon.icns` from the PNG with `sips -z` and `iconutil`, 16 to 
 Rules:
 - Big Sur to Sequoia draw a bitmap icon as given; the convention is an 824 px continuous-corner rectangle centred on a 1024 canvas (community, Apple's macOS icon template). A full-bleed square shows as a square.
 - macOS 26 draws an icon that is not already that shape shrunk inside a grey squircle plate (community: lapcatsoftware.com 2025-06, daringfireball.net 2025-08, 9to5mac.com 2025-08). `check` fails a macOS icon with opaque corners (`macos-full-bleed`) and warns when its shape is not close to the squircle (`macos-not-squircle`).
-- The squircle uses the widely used reconstruction of UIKit's continuous corners. Apple does not publish the curve; whether it is close enough for macOS 26's shape detection is open (Q5).
+- The squircle uses the widely used reconstruction of UIKit's continuous corners. Apple does not publish the curve; whether it is close enough for macOS 26's shape detection is not checked yet.
 
 Gap (`gap-macos-liquid-glass`): the full macOS 26 icon is an Icon Composer `.icon` compiled into `Assets.car`. NSH runs `actool` for iOS only and ships a flat `.icns` for macOS (binary), so the icon gets no Liquid Glass layers.
 
@@ -65,7 +65,7 @@ ios.png and macos.png are always separate files (`nsh-icon-shared-apple`): one m
 | `windows.png` | 1024, RGBA, a rounded square inset 64 px by default | `icon.windows` |
 
 What NSH does (binary):
-- `.exe`: the icon is converted to `.ico` and embedded, but only when packaging on Windows; elsewhere NSH warns that the exe keeps the default icon. Which sizes go into the `.ico` is not visible in the binary (Q6, open).
+- `.exe`: the icon is converted to `.ico` and embedded, but only when packaging on Windows; elsewhere NSH warns that the exe keeps the default icon. Which sizes go into the `.ico` is not checked yet.
 - MSIX: `Assets\Square150x150Logo.png`, `Assets\Square44x44Logo.png`, `Assets\StoreLogo.png` and `BackgroundColor="transparent"`. No `targetsize-*`, `altform-unplated`, wide or large tile assets.
 - The Inno Setup installer uses it for `SetupIconFile` and `UninstallDisplayIcon`.
 
@@ -79,13 +79,12 @@ Gap (`gap-windows-plate`): without `targetsize-*_altform-unplated` assets, Windo
 |---|---|---|
 | `linux.png` | 512, RGBA, squircle inset 50 px by default | `icon.linux` |
 
-What NSH does (binary): installs the icon as `share/icons/hicolor/<N>x<N>/apps/<app id>.png`, writes a `.desktop` with `Icon=<app id>` (a name, not a path) and uses it as the AppImage `.DirIcon`. One size only. A smaller source is "scaled up"; a non-square one fails `nsh publish doctor linux` ("it must be square"). The AppStream metainfo has no `<icon>`.
+What NSH 0.8.1 does (package, https://github.com/SuperNSH/icon-generator/actions/runs/48008350781): puts the icon in the tarball beside the `.desktop` as a 256x256 RGBA PNG named after the app id; the `.desktop` has `Icon=<app id>` (a name, not a path). There is no `share/icons/hicolor` tree in the tarball. One size only. A smaller source is "scaled up"; a non-square one fails `nsh publish doctor linux` ("it must be square"). The AppStream metainfo has no `<icon>`.
 
 Rules: Flatpak refuses hicolor icons larger than 512x512 (vendor: docs.flatpak.org, conventions), so the file is 512 and `check` fails anything larger (`linux-too-large`). Flathub asks for at least 256 (vendor: docs.flathub.org, requirements); `check` warns below that. Linux desktops apply no mask, so the shape is baked in, like macOS.
 
-Gap (`gap-linux-sizes`): desktops scale the one 512 icon down for 16 to 48 px; NSH 0.8 installs no other size and no scalable SVG.
+Gap (`gap-linux-sizes`): NSH scales `linux.png` to one 256 icon and desktops scale that down for 16 to 48 px; NSH 0.8 installs no other size and no scalable SVG.
 
-Q7 (which `<N>x<N>` directory NSH 0.8.1 uses for a 512 PNG): open. `inspect-package.sh linux` prints it; record it here from the first master run.
 
 ## Web
 
@@ -101,7 +100,7 @@ Rules:
 
 Gap (`gap-web-maskable`): the manifest cannot list a `maskable` or `monochrome` icon, so Android installs may still draw it on a white circle.
 
-Q9 (the manifest NSH 0.8.1 writes): assumed as above. `inspect-package.sh web` prints it; record it here from the first master run.
+NSH 0.8.1 writes exactly this manifest (https://github.com/SuperNSH/icon-generator/actions/runs/48008350781).
 
 ## Notifications
 
