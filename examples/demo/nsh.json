@@ -1,6 +1,6 @@
 {
   "name": "icon-generator demo",
-  "id": "dev.supernsh.icon-generator.demo",
+  "id": "dev.supernsh.icongenerator.demo",
   "entry": "App.tsx",
   "version": "0.1.0",
   "build": 1,
