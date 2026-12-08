@@ -19,7 +19,7 @@ The commands do not search; interactive mode does:
 2. Otherwise the nearest directory at or above the start (`--cwd` or the current directory) holding `nsh.json` or `icon-generator.json`.
 3. Otherwise a list of the directories up to 3 levels below holding `nsh.json` (skipping `node_modules`, `dist`, `build`, `target` and hidden directories, and stopping after 2,000 directories), plus "Other directory...", where you type a path with Tab completion.
 
-The pickers show the equivalent command, `supernsh-icon-generator generate --cwd <dir>`, and Save's summary repeats it.
+The pickers show the equivalent command, `supernsh-icon-generator generate --cwd <dir>`, and Save's summary repeats it, adding `--config <file>` when the config has another name.
 
 With no `icon-generator.json` yet, a short screen asks for the source, the background (required: a white plate under the default white mark is a blank icon) and the mark colour, the same choices as `init`. A PNG `"icon"` in `nsh.json` is offered as the source with its own colours. Nothing is written until Save.
 

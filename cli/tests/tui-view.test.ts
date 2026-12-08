@@ -4,7 +4,7 @@ import { fields, layout } from "../src/tui/fields";
 import type { Screen } from "../src/tui/screen";
 import type { State } from "../src/tui/state";
 import { update } from "../src/tui/update";
-import { view } from "../src/tui/view";
+import { command, view } from "../src/tui/view";
 import { APP, ctrl, editing, press } from "./tui";
 
 const SIZES = [
@@ -71,6 +71,12 @@ test("a text field's whole error is shown at 60x20", () => {
   const scr = view(s);
   const all = Array.from({ length: scr.rows }, (_, y) => line(scr, y)).join("\n");
   for (const word of error.split(" ")) expect(all).toContain(word);
+});
+
+test("the equivalent command names a config that is not icon-generator.json", () => {
+  const s = { ...editing(), start: APP + "/.." };
+  expect(command(s, APP, APP + "/alt.json")).toBe("supernsh-icon-generator generate --cwd app --config alt.json");
+  expect(command(s, APP, APP + "/icon-generator.json")).toBe("supernsh-icon-generator generate --cwd app");
 });
 
 function boxed(scr: Screen, w: number): boolean {

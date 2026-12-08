@@ -1,6 +1,6 @@
 // view(state) -> Screen: every screen and dialog of plan 7.2, drawn into a cell buffer.
 import { homedir } from "node:os";
-import { relative } from "node:path";
+import { basename, relative } from "node:path";
 import { toPosix, type Problem } from "../core";
 import { Screen, TRUECOLOR, textWidth, type Style } from "./screen";
 import { derive, fields, isDirty, layout, newRows, tooSmall, MIN, PRESETS, type Rect, type Row } from "./fields";
@@ -40,9 +40,17 @@ export function tilde(path: string): string {
 }
 
 // The command a user would run instead: the commands do not search, so it names the directory.
-export function command(s: State, dir: string): string {
+export function command(s: State, dir: string, configPath?: string): string {
   const rel = toPosix(relative(s.start, dir));
-  return rel ? `supernsh-icon-generator generate --cwd ${rel}` : "supernsh-icon-generator generate";
+  let cmd = rel ? `supernsh-icon-generator generate --cwd ${rel}` : "supernsh-icon-generator generate";
+  const name = configPath ? basename(configPath) : "icon-generator.json";
+  if (name !== "icon-generator.json") cmd += ` --config ${name}`;
+  return cmd;
+}
+
+// The config's file name, which --config can change.
+function configName(s: State): string {
+  return s.app ? basename(s.app.configPath) : "icon-generator.json";
 }
 
 function cutLeft(s: string, width: number): string {
@@ -347,7 +355,7 @@ function pick(scr: Screen, s: State, cursor: number): string {
 }
 
 function loadError(scr: Screen, s: State, errors: string[], cursor: number): string {
-  const r = screenBox(scr, s, "icon-generator.json has errors");
+  const r = screenBox(scr, s, `${configName(s)} has errors`);
   let y = r.y;
   for (const e of errors) for (const l of wrap(e, r.w)) if (y < r.y + r.h - 6) scr.text(r.x, y++, l, RED);
   y++;
@@ -421,6 +429,7 @@ interface Line {
 
 function dialog(scr: Screen, s: State): string {
   const d = s.dialog!;
+  const name = configName(s);
   const w = Math.min(72, s.size.cols - 4);
   const inner = w - 4;
   const lines: Line[] = [];
@@ -444,22 +453,21 @@ function dialog(scr: Screen, s: State): string {
       top = d.top;
       if (d.blocked) {
         add(d.blocked, RED);
-        add('Nothing is written. Set "nshJson" in icon-generator.json, or pick the app\'s directory.');
+        add(`Nothing is written. Set "nshJson" in ${name}, or pick the app's directory.`);
         hint = " Esc back";
         break;
       }
-      if (d.changes.length === 0) add("icon-generator.json: no changes (not rewritten)");
+      if (d.changes.length === 0) add(`${name}: no changes (not rewritten)`);
       else {
-        lines.push({ text: "icon-generator.json" });
+        lines.push({ text: name });
         const pw = Math.min(28, Math.max(...d.changes.map((c) => c.path.length)) + 1);
         for (const c of d.changes) {
           const v = c.op === "~" ? `${c.from} -> ${c.to}` : (c.to ?? c.from ?? "");
           lines.push({ text: `  ${c.op} ${c.path.padEnd(pw)} ${v}` });
         }
       }
-      if (d.disk === "changed")
-        add("icon-generator.json changed on disk since it was opened; saving replaces it.", YELLOW);
-      if (d.rewrites) add("also rewrites icon-generator.json in canonical form (key order, defaults left out)", DIM);
+      if (d.disk === "changed") add(`${name} changed on disk since it was opened; saving replaces it.`, YELLOW);
+      if (d.rewrites) add(`also rewrites ${name} in canonical form (key order, defaults left out)`, DIM);
       lines.push({ text: "" });
       const out = derive(s).resolved?.out ?? "assets/icons";
       add(`then generate writes, under ${out}/:`);
@@ -490,7 +498,7 @@ function dialog(scr: Screen, s: State): string {
       top = d.top;
       // The outcome first: generate's own lines can be longer than the dialog.
       add(`generate exited ${d.exitCode}: the same run as`, d.exitCode === 0 ? undefined : RED);
-      if (s.app) add(`  ${command(s, s.app.dir)}`);
+      if (s.app) add(`  ${command(s, s.app.dir, s.app.configPath)}`);
       lines.push({ text: "" });
       for (const l of d.lines) add(l, l.startsWith("error") ? RED : undefined);
       lines.push({ text: "" });
@@ -506,7 +514,7 @@ function dialog(scr: Screen, s: State): string {
       break;
     case "quit":
       title = "Unsaved changes";
-      add(`icon-generator.json has ${d.changes} change${d.changes === 1 ? "" : "s"}.`);
+      add(`${name} has ${d.changes} change${d.changes === 1 ? "" : "s"}.`);
       lines.push({ text: "" });
       if (d.canSave === null) lines.push({ text: "s save and quit   d discard and quit" });
       else {
