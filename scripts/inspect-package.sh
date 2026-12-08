@@ -17,7 +17,7 @@ one() {
 android() {
   local apk list d
   apk=$(one '*.apk')
-  list=$(unzip -Z1 "$apk" | grep '^res/mipmap' | sort)
+  list=$(unzip -Z1 "$apk" | grep '^res/mipmap' | sort || true)
   echo "$list"
   for f in res/mipmap-anydpi-v26/ic_launcher.xml res/mipmap-anydpi-v26/ic_launcher_round.xml; do
     grep -qxF "$f" <<< "$list" || fail "$f is missing: NSH did not make an adaptive icon"
@@ -37,7 +37,7 @@ ios() {
   ls "$app"
   [ -f "$app/Assets.car" ] || fail "no Assets.car"
   [ -f "$app/AppIcon60x60@2x.png" ] || fail "no AppIcon60x60@2x.png"
-  plutil -p "$app/Info.plist" | grep -i icon
+  plutil -p "$app/Info.plist" | grep -i icon || true
   plutil -p "$app/Info.plist" | grep -q '"CFBundleIconName" => "AppIcon"' || fail "Info.plist has no CFBundleIconName AppIcon"
 }
 
@@ -87,9 +87,9 @@ web() {
   local index root href
   index=$(one index.html)
   root=$(dirname "$index")
-  grep -o '<link[^>]*rel="\(icon\|apple-touch-icon\|manifest\)"[^>]*>' "$index"
+  grep -o '<link[^>]*rel="\(icon\|apple-touch-icon\|manifest\)"[^>]*>' "$index" || true
   for rel in icon apple-touch-icon; do
-    href=$(grep -o "<link[^>]*rel=\"$rel\"[^>]*>" "$index" | sed -n 's/.*href="\([^"]*\)".*/\1/p' | head -1)
+    href=$(grep -o "<link[^>]*rel=\"$rel\"[^>]*>" "$index" | sed -n 's/.*href="\([^"]*\)".*/\1/p' | head -1 || true)
     [ -n "$href" ] || fail "index.html has no <link rel=\"$rel\">"
     [ -f "$root/$href" ] || fail "<link rel=\"$rel\"> points at $href, which is not in the build"
   done
