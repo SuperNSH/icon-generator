@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "source": "../marks/square.svg",
+  "background": {
+    "type": "linear",
+    "angle": 135,
+    "stops": [
+      "#ff5f6d",
+      "#ffc371"
+    ]
+  },
+  "mark": {
+    "color": "#1a1a1a"
+  }
+}

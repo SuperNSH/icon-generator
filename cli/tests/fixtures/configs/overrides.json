@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "source": "../marks/color.svg",
+  "background": "#202124",
+  "mark": {
+    "color": "original",
+    "size": 0.6
+  },
+  "platforms": {
+    "android": {
+      "size": 0.62,
+      "offset": [
+        0,
+        0.02
+      ]
+    },
+    "ios": {
+      "background": "#ffffff"
+    },
+    "windows": {
+      "shape": "circle",
+      "inset": 0.1
+    },
+    "linux": {
+      "shape": "rounded",
+      "radius": 0.2
+    },
+    "web": {
+      "color": "#ffcc00"
+    }
+  }
+}

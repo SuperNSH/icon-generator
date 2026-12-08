@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "source": "../marks/stroke.svg",
+  "background": {
+    "type": "radial",
+    "center": [
+      0.5,
+      0.3
+    ],
+    "radius": 0.9,
+    "stops": [
+      {
+        "color": "#3a7bd5",
+        "at": 0
+      },
+      {
+        "color": "#00d2ff",
+        "at": 1
+      }
+    ]
+  }
+}

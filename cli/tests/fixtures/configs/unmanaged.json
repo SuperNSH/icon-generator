@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "source": "../marks/wide.svg",
+  "background": "#000000",
+  "platforms": {
+    "macos": false,
+    "web": false
+  }
+}
