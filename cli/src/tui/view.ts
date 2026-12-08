@@ -158,6 +158,7 @@ function editor(scr: Screen, s: State): string {
   }
   preview(scr, s, L);
   strip(scr, s, L.strip, L.small);
+  if (s.edit?.error && editY >= 0) scr.text(x + 13, editY + 1, s.edit.error, RED, inner - 12);
   if (s.edit && editY >= 0) completionsBox(scr, s, x + 12, editY + 1);
   if (L.small) return " ↑↓ move  ←→ change  Enter edit  s save  q quit  ? help";
   return " ↑↓ move  ←→ change  Enter edit  [ ] scene  p problems  s save  q quit  ? help";
@@ -173,7 +174,6 @@ function drawRow(scr: Screen, s: State, row: Row, x: number, y: number, width: n
     scr.text(cx, y, s.edit.text, { underline: true }, room);
     const before = [...s.edit.text].slice(0, s.edit.cursor).join("");
     scr.cursor = { x: Math.min(x + width - 1, cx + textWidth(before)), y };
-    if (s.edit.error) scr.text(cx, y + 1, s.edit.error, RED, room);
     return;
   }
   const style: Style = { ...base, ...(row.error ? RED : {}), ...(row.dim ? DIM : {}) };
@@ -471,10 +471,11 @@ function dialog(scr: Screen, s: State): string {
     case "saved":
       title = "Saved";
       top = d.top;
-      for (const l of d.lines) add(l, l.startsWith("error") ? RED : undefined);
-      lines.push({ text: "" });
-      add(`generate exited ${d.exitCode}: the same run as`);
+      // The outcome first: generate's own lines can be longer than the dialog.
+      add(`generate exited ${d.exitCode}: the same run as`, d.exitCode === 0 ? undefined : RED);
       if (s.app) add(`  ${command(s, s.app.dir)}`);
+      lines.push({ text: "" });
+      for (const l of d.lines) add(l, l.startsWith("error") ? RED : undefined);
       lines.push({ text: "" });
       lines.push({ text: "Enter close" });
       hint = " Enter close";
