@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
 ### Added
 
 - Interactive mode: run `supernsh-icon-generator` with no command in a terminal, or with `-i`, to edit `icon-generator.json` with a live preview of every platform's scenes, the rules' results as you edit, and Save, which writes the config and runs `generate`. It finds the app by walking up to the nearest `nsh.json`, or offers the apps below. Pictures use the kitty graphics protocol or iTerm2 inline images where the terminal has one, and half-block characters otherwise; `--graphics` overrides the choice. Without a terminal, nothing changes: no command prints the usage and exits 2.
