@@ -140,7 +140,7 @@ Why these: Android 0.64 gives a 46.1 dp mark box; a mark that fills its whole bo
   }
 }
 ```
-0.8116 = today's 554/1024 mark box on the 108 dp canvas expressed against the 72 dp body (554 / 682.67). `mark.color` is left out because `#ffffff` is the default (`formatConfig` drops defaults). Audit check: open-pages.svg has reach 1.0063 (path extremes 6..58 x 13..50.5 in a 64 box), so reachPx = 278.8 px < 312.889 (s_max 0.91); EasyQuran's current foreground.png measures 278.5 px.
+0.8116 = today's 554/1024 mark box on the 108 dp canvas expressed against the 72 dp body (554 / 682.67). `mark.color` is left out because `#ffffff` is the default (`formatConfig` drops defaults). Audit check: open-pages.svg has reach 1.0063 (measured by `generate`: 1.005) (path extremes 6..58 x 13..50.5 in a 64 box), so reachPx = 278.8 px < 312.889 (s_max 0.91); EasyQuran's current foreground.png measures 278.5 px.
 
 ### 2.5 What the tool writes into nsh.json
 The object form, every managed platform, keys in this order: `android`, `ios`, `macos`, `windows`, `linux`, `web`; `android`'s keys in the order `foreground`, `background`, `monochrome`. Paths are relative to nsh.json's directory, `/`-separated, no leading `./`.
@@ -257,9 +257,9 @@ The other three corners are this one mirrored. These are the widely used reconst
 **Android launcher masks** (demo previews only; AOSP `IconShape*Overlay` paths in a 0..100 box, mapped onto the 72 dp viewport, i.e. `x' = 170.667 + x * 6.82667`):
 - circle: `M50 0A50 50,0,1,1 50,100A50 50,0,1,1 50,0Z`
 - squircle: `M50,0 C10,0 0,10 0,50 0,90 10,100 50,100 90,100 100,90 100,50 100,10 90,0 50,0 Z`
-- rounded square: `M50,0L92,0C96.42,0 100,4.58 100,8L100,92C100,96.42 96.42,100 92,100L8,100C4.58,100 0,96.42 0,92L0,8C0,4.42 4.42,0 8,0L50,0Z`
-- teardrop: `M50,0A50,50,0,0,1 100,50L100,85A15,15,0,0,1 85,100L50,100A50,50,0,0,1 50,0Z`
-The implementer copies these from AOSP `frameworks/base/packages/overlays/IconShape{Squircle,RoundedRect,Teardrop}Overlay/res/values/config.xml` and links the source in a 1-line comment; a mismatch with this list is fixed to AOSP's value.
+- rounded square: `M50,0L88,0 C94.4,0 100,5.4 100 12 L100,88 C100,94.6 94.6 100 88 100 L12,100 C5.4,100 0,94.6 0,88 L0 12 C0 5.4 5.4 0 12 0 L50,0 Z`
+- teardrop: `M50,0 C77.6,0 100,22.4 100,50 L100,88 C100,94.6 94.6,100 88,100 L50,100 C22.4 100 0 77.6 0 50C0 22.4 22.4 0 50 0 Z`
+Copied from AOSP `frameworks/base/packages/overlays/IconShape{Squircle,RoundedRect,Teardrop}Overlay/res/values/config.xml` (android11-release; the overlays are gone from later branches). The rounded-square and teardrop values an earlier draft listed did not match AOSP and were replaced.
 
 **Tint filter** (mark colour, monochrome): every painted pixel becomes one colour, alpha kept. Works for fills, strokes, gradients and embedded PNGs alike.
 ```xml
@@ -448,7 +448,7 @@ Every document has the same skeleton, so goldens and diffs read alike:
   </g>
 </svg>
 ```
-Numbers are printed with at most 3 decimals, trailing zeros removed (`fmt(n)` in geometry.ts), so output is stable across JS engines.
+Numbers are printed with at most 3 decimals, trailing zeros removed (`fmt(n)` in geometry.ts), so output is stable across JS engines. The mark's `scale(k)` is the exception: it keeps 6 decimals, because 3 would move a mark drawn in 2048-unit space by a pixel.
 
 ### 4.8 Lock (`lock.ts`)
 ```ts
@@ -463,7 +463,7 @@ export function formatLock(lock: Lock): string;
 export interface RuleDef { id: string; severity: Severity; group: "nsh" | "files" | "stale" | "pixels" | "analytic" | "gap"; summary: string }
 export const RULES: readonly RuleDef[];                                    // the table in 5.5, one entry per id
 export function nshRules(nshText: string, config: ResolvedConfig, expected: NshIcon): Problem[];
-export function analyticRules(config: ResolvedConfig, metrics: MarkMetrics, opts?: { predictSafeZone?: boolean }): Problem[]; // the demo passes predictSafeZone: true
+export function analyticRules(config: ResolvedConfig, metrics: MarkMetrics, opts?: { predictSafeZone?: boolean; sourceSize?: [number, number] }): Problem[]; // the demo passes predictSafeZone: true; the CLI passes a PNG source's size for source-low-res
 export interface PixelTarget {
   platform: Platform;
   role: "icon" | "foreground" | "monochrome" | "background"; // "icon" for every non-Android file
@@ -500,7 +500,7 @@ Each scene embeds the platform's composed SVG (from `composePlatform`, the same 
 | `io/render.ts` | `initRenderer()` loads the wasm once; `render(svg, size): Image` (RGBA, unpremultiplied: resvg-wasm's `pixels` is tiny-skia's premultiplied buffer, so `render` divides by alpha, `c = a ? round(c * 255 / a) : 0`) | `@resvg/resvg-wasm`, exact pin; wasm embedded with `import wasmPath from "@resvg/resvg-wasm/index_bg.wasm" with { type: "file" }` and `Bun.file(wasmPath).arrayBuffer()` so `--compile` bundles it. Options: `fitTo: { mode: "width", value: size }`, `font: { loadSystemFonts: false }`, `shapeRendering: 2`. If `@types/bun` declares no `*.wasm` module, add a 1-line `io/wasm.d.ts`. |
 | `io/png.ts` | `encodePng(image, alpha)` (drops the alpha channel when `alpha` is false after asserting every alpha is 255), `decodePng(bytes): DecodedPng` (colour types 0, 2, 3, 4, 6; 8 and 16 bit, 16 reduced to 8; always expanded to RGBA; fast-png returns palette images as indices, so expand `palette` and apply `transparency` from tRNS) | `fast-png`, exact pin |
 | `io/files.ts` | `loadAssets(config, configDir): Promise<Assets>`, `writeIfChanged(path, bytes)`, `removeStale(oldLock, newLock, outDir)` | `node:fs/promises`, `node:path` |
-| `io/hash.ts` | `sha256Hex(bytes)` | `crypto.subtle.digest` |
+| `io/hash.ts` | `sha256Hex(bytes)`, synchronous | `node:crypto` `createHash` (crypto.subtle's async API and `BufferSource` typing added nothing) |
 | `io/measure.ts` | `measureMark(assets, config): Promise<MarkMetrics>` renders `composeMarkProbe` and computes 3.3 | render.ts |
 
 ### 4.12 Dependencies (`cli/package.json`)
@@ -613,7 +613,7 @@ Severity `error` fails `check`; `warn` does not (unless `--deny-warnings`) and c
 | `android-background-transparent` | error | background PNG has any alpha < 255 |
 | `ios-size` | error | not 1024x1024 |
 | `ios-alpha-channel` | error | colour type 4 or 6, or a `tRNS` chunk |
-| `ios-prerounded` | warn | the mean of each 8x8 corner block differs from the pixel 64 px along the top edge by > 24 in any channel, alpha included (corners painted a different colour or transparent = baked rounding) |
+| `ios-prerounded` | warn | unmanaged only (a generated ios.png is square by construction): the mean of an 8x8 corner block differs from the middle pixel of the same top or bottom edge by > 24 in any channel, alpha included. The 64 px reference an earlier draft used sits inside any iOS-sized rounding, so it missed it. |
 | `macos-size` | error | not 1024x1024 |
 | `macos-full-bleed` | error | corner blocks not alpha 0 (macOS 15 shows a square; macOS 26 jails it in a grey plate) |
 | `macos-not-squircle` | warn | bbox/centring/IoU outside 3.4 (the shape may not match macOS 26's squircle detection) |
@@ -767,7 +767,7 @@ Pick the first that passes `nsh check`, `nsh build` (no warnings) and `nsh packa
 ```
 icon-generator/
   .gitignore
-  .gitattributes                 *.png binary; *.svg text eol=lf; *.json text eol=lf
+  .gitattributes                 *.png binary; *.svg text eol=lf; *.json text eol=lf; cli/tests/fixtures/nsh/crlf.json -text
   AGENTS.md
   CHANGELOG.md                   starts with "## [Unreleased]"; the first release entry is "## [0.1.0] - YYYY-MM-DD"
   LICENSE                        MIT, "hmziqrs"
@@ -788,12 +788,13 @@ icon-generator/
     platforms.md                 per platform: files, sizes, what NSH 0.8 does with them, the gaps, with evidence
     config.md                    icon-generator.json reference
   cli/
+    .oxfmtrc.json                printWidth 120; ignores tests/fixtures/** (fixtures are byte-exact, CRLF and tabs included)
     package.json                 "name": "supernsh-icon-generator", "private": true, "version", "bin": { "supernsh-icon-generator": "./src/cli.ts" }
     bun.lock
     tsconfig.json                target es2024, lib [ES2023] (4.1), module preserve, moduleResolution bundler, strict, noEmit, allowImportingTsExtensions false, skipLibCheck, types [bun, node], resolveJsonModule; include src/**/*.ts, tests/**/*.ts
     src/
       cli.ts
-      commands/init.ts generate.ts check.ts
+      commands/init.ts generate.ts check.ts load.ts   load.ts: config loading and the exit-2 error shared by the commands
       core/types.ts color.ts config.ts svg.ts geometry.ts shapes.ts compose.ts nshjson.ts rules.ts lock.ts preview.ts paths.ts index.ts
       io/render.ts png.ts files.ts hash.ts measure.ts
       output.ts                  text/github formatting of files and problems
@@ -1253,9 +1254,7 @@ G0 (A) skeleton ──► G1 (A) core done ──► G2 (A) CLI done ──┬�
                  │                    │                     │
                  └► C: docs, release   └► B: UI + preview.ts └► C: binaries + smoke jobs
 ```
-- **G0** (A, first commit): root `.gitignore` (7.1), `.gitattributes`, `LICENSE`, `AGENTS.md` (7.2), `CHANGELOG.md` (`## [Unreleased]` only), `README.md` (title + one paragraph + "work in progress"), `cli/package.json` (version `0.0.0`, the 4.12 dependencies), `cli/tsconfig.json`, `cli/bun.lock`, and `.github/workflows/ci.yml` with only the `cli` job of 9.1 (lint paths `src tests`). From G0 on, every one of these except `cli/*` belongs to C.
-- **G1** (A): all of `cli/src/core/` and its tests (8.1 A-owned files) green on master. The demo API (10.3) is frozen from here: changing a name or signature in it needs a message to B first. A also commits `cli/src/core/preview.ts` as a stub (`SCENE_IDS`, `SceneId`, `Scene`, `previewScenes` returning `[]`), which B owns from G1.
-- **G2** (A): `cli/src/io/**`, `cli/src/commands/**`, `cli.ts`, `output.ts`, `cli/tests/fixtures/app` (outputs generated and committed), `cli/tests/fixtures/bad`, `scripts/build-binaries.sh`; 8.2 and 8.4 green on master.
+- G0, G1 and G2 (package A) are on master.
 - **G3** (B, needs G2 for `generate`): `examples/demo` on master with `nsh.json`, `tsconfig.json`, `icon-generator.json`, `icon-source.svg`, the generated `assets/icons/**` and `"icon"` field, option A wiring (root `nsh.json`, `src/core.ts`), `src/marks.ts`, an `App.tsx` that shows at least `scene-android-masks`, and `cli/tests/demo-mirror.test.ts`. B messages C when it lands.
 - **G4** (C, after G3): the full 9.1 `ci.yml`. The first master run after it settles Q1, Q2, Q3, Q7 and Q9; C forwards the `demo-check` and `demo (web)`/`demo (android)` results to B. If Q1 fails, B switches to option B (6.6) and asks C for the `demo-check` step.
 - **G5** (C, after A, B and C acceptance all hold): `## [0.1.0] - YYYY-MM-DD` in `CHANGELOG.md`, then 9.4/9.5 do the rest.
@@ -1291,13 +1290,8 @@ G0 (A) skeleton ──► G1 (A) core done ──► G2 (A) CLI done ──┬�
 **C → A, B:** CI run URLs and failing logs for their jobs (`cli`, `smoke` → A; `demo-check`, `demo` → B), and the `inspect-package.sh` output of the first master run.
 
 ### 10.4 Package A: core + CLI
-Build order: G0; then `types`, `color`, `paths`, `config` (+ `formatConfig`), `svg` (+ `readPngHeader`), `geometry`, `shapes` (+ `rasterizePath`), `compose`, `nshjson`, `lock`, `rules`, `index`, each with its tests (G1); then `io/render`, `io/png`, `io/hash`, `io/files`, `io/measure`, `output.ts`, `cli.ts`, `commands/{init,generate,check}`, fixtures, `build-binaries.sh` (G2).
-Acceptance:
-- In `cli/`: `bunx tsc`, `bunx oxlint --deny-warnings src tests`, `bunx oxfmt --check src tests` and `bun test` pass locally and in CI's `cli` job; 8.1 (A's files), 8.2 and 8.4 pass.
-- `generate` run twice on the fixture app changes no byte; EasyQuran's nsh.json patched with its own values is byte-identical (8.1).
-- With `DEBUG_SVG=1`, `compose.test.ts` writes each fixture's composed SVGs to `cli/tests/.actual/compose/`; the handoff note says they were opened and looked right.
-- On a temp copy of EasyQuran `native/` (never inside that repo) with the 2.4 config, the generated Android foreground's alpha ≥ 128 bounding box is within ±2 px of the current `native/assets/android/foreground.png`'s; both boxes are in the handoff note.
-- Once C adds them, `binaries` and all six `smoke` rows are green; A fixes any CLI-side failure.
+Built (G0-G2). Remaining acceptance:
+- Once C adds them, `binaries` and all six `smoke` rows are green, and the `cli` job is green; A fixes any CLI-side failure.
 
 ### 10.5 Package B: demo
 Build order: after G1, `preview.ts` (6.3 scenes) with `preview.test.ts`, `ui/` (copied from icons' gallery), `scenes.tsx`, `tweaker.tsx`, `state.ts`, `project.ts`; after G2, `icon-source.svg` (a simple mark drawn for this repo, e.g. a rounded square split into four tiles), `icon-generator.json`, `bun cli/src/cli.ts generate --cwd examples/demo`, `nsh.json`, root `nsh.json` + `src/core.ts` (option A), `marks.ts`, `demo-mirror.test.ts`, `App.tsx` (G3); then `tests/app.test.tsx` (8.6).
