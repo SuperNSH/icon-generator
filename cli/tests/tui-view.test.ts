@@ -5,7 +5,7 @@ import type { Screen } from "../src/tui/screen";
 import type { State } from "../src/tui/state";
 import { update } from "../src/tui/update";
 import { view } from "../src/tui/view";
-import { APP, editing, press } from "./tui";
+import { APP, ctrl, editing, press } from "./tui";
 
 const SIZES = [
   { cols: 60, rows: 20 },
@@ -46,6 +46,22 @@ test("every row reachable with ↓ is drawn inside the settings panel", () => {
     }
     expect(opened.size).toBe(2);
   }
+});
+
+test("a long source path scrolls so the cursor and the text around it stay visible", () => {
+  let [s] = press(editing({ cols: 60, rows: 20 }), "enter");
+  const path = "assets/brand/logo-mark-final-日本.svg";
+  [s] = press(s, ctrl("u"), ...path);
+  let scr = view(s);
+  const y = scr.cursor!.y;
+  const text = line(scr, y);
+  expect(text).toContain("…");
+  expect(text).toContain("-日本.svg");
+  expect(scr.cellText(scr.cursor!.x - 1, y)).toBe("g");
+  [s] = press(s, "home");
+  scr = view(s);
+  expect(line(scr, y)).toContain("assets/brand");
+  expect(scr.cellText(scr.cursor!.x, y)).toBe("a");
 });
 
 function boxed(scr: Screen, w: number): boolean {

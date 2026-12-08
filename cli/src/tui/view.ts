@@ -5,7 +5,7 @@ import { toPosix, type Problem } from "../core";
 import { Screen, TRUECOLOR, textWidth, type Style } from "./screen";
 import { derive, fields, isDirty, layout, newRows, tooSmall, MIN, PRESETS, type Rect, type Row } from "./fields";
 import { imageCells, problemList } from "./update";
-import type { State } from "./state";
+import type { State, TextEdit } from "./state";
 
 const RED: Style = { fg: 1 };
 const YELLOW: Style = { fg: 3 };
@@ -170,12 +170,7 @@ function drawRow(scr: Screen, s: State, row: Row, x: number, y: number, width: n
   const lab = label(row);
   let cx = x + scr.text(x, y, (focused ? ">" : " ") + lab, base, width);
   const room = x + width - cx;
-  if (s.edit && focused) {
-    scr.text(cx, y, s.edit.text, { underline: true }, room);
-    const before = [...s.edit.text].slice(0, s.edit.cursor).join("");
-    scr.cursor = { x: Math.min(x + width - 1, cx + textWidth(before)), y };
-    return;
-  }
+  if (s.edit && focused) return textField(scr, cx, y, room, s.edit);
   const style: Style = { ...base, ...(row.error ? RED : {}), ...(row.dim ? DIM : {}) };
   if (row.slider !== undefined) {
     const valueW = Math.max(6, textWidth(row.value) + 1);
@@ -189,6 +184,28 @@ function drawRow(scr: Screen, s: State, row: Row, x: number, y: number, width: n
   }
   cx += scr.text(cx, y, row.value, style, room);
   if (row.swatch && x + width - cx >= 3) scr.text(cx + 1, y, "██", swatch(row.swatch));
+}
+
+// The part of a field's text around the cursor, with "…" where it is cut, so the cursor is always on screen.
+function textField(scr: Screen, x: number, y: number, room: number, e: TextEdit): void {
+  const chars = [...e.text];
+  const w = chars.map((c) => textWidth(c));
+  const sum = (a: number, b: number) => w.slice(a, b).reduce((n, v) => n + v, 0);
+  const lead = (start: number) => (start > 0 ? 1 : 0);
+  const cutRight = (start: number) =>
+    lead(start) + sum(start, chars.length) + (e.cursor === chars.length ? 1 : 0) > room;
+  let start = 0;
+  while (start < e.cursor && lead(start) + sum(start, e.cursor) + 1 + (cutRight(start) ? 1 : 0) > room) start++;
+  const limit = room - (cutRight(start) ? 1 : 0);
+  let out = start > 0 ? "…" : "";
+  let used = lead(start);
+  for (let i = start; i < chars.length && used + w[i]! <= limit; i++) {
+    out += chars[i];
+    used += w[i]!;
+  }
+  if (cutRight(start)) out += "…";
+  scr.text(x, y, out, { underline: true }, room);
+  scr.cursor = { x: x + lead(start) + sum(start, e.cursor), y };
 }
 
 function completionsBox(scr: Screen, s: State, x: number, y: number): void {
@@ -309,8 +326,7 @@ function pick(scr: Screen, s: State, cursor: number): string {
   const other = cursor === p.apps.length;
   if (s.edit?.row === "pick.dir") {
     const x = r.x + scr.text(r.x, y, "> Directory: ");
-    scr.text(x, y, s.edit.text, { underline: true }, r.w - x);
-    scr.cursor = { x: Math.min(r.x + r.w - 1, x + textWidth([...s.edit.text].slice(0, s.edit.cursor).join(""))), y };
+    textField(scr, x, y, r.x + r.w - x, s.edit);
     if (s.edit.error) scr.text(x, y + 1, s.edit.error, RED, r.w - x);
     completionsBox(scr, s, x, y + 1);
   } else scr.text(r.x, y, `${other ? ">" : " "} Other directory...`, other ? { reverse: true } : {}, r.w);
@@ -358,8 +374,7 @@ function newConfig(scr: Screen, s: State, cursor: number): string {
     let x =
       r.x + scr.text(r.x, y, `${focused ? ">" : " "} ${row.label.padEnd(row.id === "new.continue" ? 0 : 13)}`, st, r.w);
     if (s.edit && focused) {
-      scr.text(x, y, s.edit.text, { underline: true }, r.x + r.w - x);
-      scr.cursor = { x: Math.min(r.x + r.w - 1, x + textWidth([...s.edit.text].slice(0, s.edit.cursor).join(""))), y };
+      textField(scr, x, y, r.x + r.w - x, s.edit);
       if (s.edit.error) scr.text(x, ++y, s.edit.error, RED, r.x + r.w - x);
       completionsBox(scr, s, x, y + 1);
     } else {
