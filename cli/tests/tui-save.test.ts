@@ -1,8 +1,9 @@
 import { afterEach, expect, spyOn, test } from "bun:test";
-import { cp, mkdtemp, rm } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as generate from "../src/commands/generate";
+import { formatConfig, parseConfig, type Config } from "../src/core";
 import { perform } from "../src/tui/effects";
 import type { Event } from "../src/tui/state";
 import { APP } from "./tui";
@@ -36,4 +37,16 @@ test("an unexpected error in generate ends the saving dialog with its stack", as
   } finally {
     spy.mockRestore();
   }
+});
+
+test("Save keeps the BOM of a config it rewrites", async () => {
+  const dir = await copy();
+  const path = join(dir, "icon-generator.json");
+  const text = await readFile(path, "utf8");
+  await writeFile(path, "\uFEFF" + text);
+  const config = (parseConfig(JSON.parse(text)) as { config: Config }).config;
+  const events = await save(dir, formatConfig({ ...config, mark: { ...config.mark, size: 0.7 } }), true);
+  expect(events.map((e) => e.kind)).toEqual(["disk", "saved"]);
+  const bytes = new Uint8Array(await readFile(path));
+  expect(Array.from(bytes.subarray(0, 4))).toEqual([0xef, 0xbb, 0xbf, 0x7b]);
 });

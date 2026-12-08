@@ -42,7 +42,8 @@ function known(e: unknown): boolean {
 
 async function readText(path: string): Promise<string | null> {
   const bytes = await readIfExists(path);
-  return bytes ? new TextDecoder().decode(bytes) : null;
+  // Keeps a BOM, so Save can write it back.
+  return bytes ? new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes) : null;
 }
 
 function capture(dir: string, configPath: string): { ctx: Ctx; lines: string[] } {
