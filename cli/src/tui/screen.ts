@@ -96,17 +96,15 @@ export class Screen {
         kept.push(c);
         used += c.w;
       }
-      cells = limit >= 3 ? [...kept, ...cellsOf("...")] : kept;
+      // Without room for "...", a wide character cut in half becomes a space.
+      cells = limit >= 3 ? [...kept, ...cellsOf("...")] : [...kept, ...cellsOf(" ".repeat(room - used))];
     }
     const fg = style?.fg ?? -1;
     const bg = style?.bg ?? -1;
     const a = attrsOf(style);
     let cx = x;
     for (const c of cells) {
-      if (cx >= 0) {
-        if (c.w === 2 && cx + 1 >= this.cols) this.put(cx, y, " ", 1, fg, bg, a);
-        else this.put(cx, y, c.ch, c.w, fg, bg, a);
-      }
+      if (cx >= 0) this.put(cx, y, c.ch, c.w, fg, bg, a);
       cx += c.w;
     }
     return cx - x;
