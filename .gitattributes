@@ -1,3 +1,5 @@
 *.png binary
 *.svg text eol=lf
 *.json text eol=lf
+# Pins CRLF handling in nsh.json patching; must stay CRLF on every checkout.
+cli/tests/fixtures/nsh/crlf.json -text
