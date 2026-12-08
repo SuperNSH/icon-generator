@@ -26,6 +26,7 @@ const SIGNALS: Partial<Record<NodeJS.Signals, number>> = {
 const SIGNAL_NAMES = Object.keys(SIGNALS) as NodeJS.Signals[];
 const CONSOLE = ["log", "info", "warn", "error", "debug"] as const;
 const RESIZE_DEBOUNCE_MS = 100;
+const WIN32_SIZE_POLL_MS = 250;
 
 // Synchronous, so a frame is whole on screen before slow work starts and the restore never lands before it.
 function writeAll(fd: number, s: string): void {
@@ -57,6 +58,7 @@ export async function openTerm(opts: { graphics: Graphics | "auto" }): Promise<{
   let resizeFn: ((cols: number, rows: number) => void) | null = null;
   let logFn: ((text: string) => void) | null = null;
   let resizeTimer: ReturnType<typeof setTimeout> | undefined;
+  let pollTimer: ReturnType<typeof setInterval> | undefined;
   const saved = CONSOLE.map((name) => console[name]);
   const [cols, rows] = windowSize();
 
@@ -64,6 +66,7 @@ export async function openTerm(opts: { graphics: Graphics | "auto" }): Promise<{
     if (closed) return;
     closed = true;
     clearTimeout(resizeTimer);
+    clearInterval(pollTimer);
     let s = caps.graphics === "kitty" ? "\x1b_Ga=d,d=A,q=2\x1b\\" : "";
     s += "\x1b[0m\x1b[?2004l\x1b[?7h\x1b[?25h\x1b[?1049l";
     try {
@@ -106,12 +109,13 @@ export async function openTerm(opts: { graphics: Graphics | "auto" }): Promise<{
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(resized, RESIZE_DEBOUNCE_MS);
   }
+  function checkSize() {
+    const [c, r] = windowSize();
+    if (c !== term.cols || r !== term.rows) scheduleResize();
+  }
   function onData(chunk: string) {
     // A Windows console reports a resize through input records only.
-    if (process.platform === "win32") {
-      const [c, r] = windowSize();
-      if (c !== term.cols || r !== term.rows) scheduleResize();
-    }
+    if (process.platform === "win32") checkSize();
     if (dataFn) dataFn(chunk);
     else early += chunk;
   }
@@ -188,6 +192,8 @@ export async function openTerm(opts: { graphics: Graphics | "auto" }): Promise<{
   // A library that logs would write over the screen.
   for (const name of CONSOLE) console[name] = (...args: unknown[]) => logFn?.(format(...args));
   process.stdout.on("resize", scheduleResize);
+  // libuv may not see a console or ConPTY resize until input arrives, so Windows also polls.
+  if (process.platform === "win32") pollTimer = setInterval(checkSize, WIN32_SIZE_POLL_MS);
   const leftover = probed.leftover + early;
   early = "";
   return { term, leftover };

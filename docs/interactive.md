@@ -89,4 +89,4 @@ The probe is one query written at start, answered within 500 ms. `--graphics aut
 
 ## Windows
 
-Windows 10 1809 or later, or Windows Terminal: interactive mode needs a console that accepts VT input. Neither Windows Terminal nor conhost shows images, so they get half-blocks. Paths may use `\` or `/`; the config stores `/`.
+Windows 10 1809 or later, or Windows Terminal: interactive mode needs a console that accepts VT input. Neither Windows Terminal nor conhost shows images, so they get half-blocks. A resize is picked up within a quarter of a second, by polling the window size. Paths may use `\` or `/`; the config stores `/`.
