@@ -174,10 +174,11 @@ async function save(effect: Extract<Effect, { kind: "save" }>, dispatch: (event:
   try {
     code = await generate.run([], ctx);
   } catch (e) {
-    if (!known(e) && !(e instanceof WebAssembly.RuntimeError)) throw e;
+    // Every error ends the "saving" dialog: no key gets out of it while it is open.
+    const why = known(e) || !(e instanceof Error) ? messageOf(e) : (e.stack ?? e.message);
     const message = written
-      ? `${name} was saved; generate failed: ${messageOf(e)}. Fix it and save again, or run supernsh-icon-generator generate`
-      : `generate failed: ${messageOf(e)}`;
+      ? `${name} was saved; generate failed: ${why}. Fix it and save again, or run supernsh-icon-generator generate`
+      : `generate failed: ${why}`;
     return dispatch({ kind: "failed", title: "Generate failed", message, written });
   }
   dispatch({ kind: "disk", summary: await diskSummary(effect.dir, effect.configPath) });
