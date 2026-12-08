@@ -525,8 +525,8 @@ Runtime: `@resvg/resvg-wasm` (2.6.2 today; it exports `./index_bg.wasm`), `fast-
 ### 5.3 Commands
 
 **`init`**: write a starting `icon-generator.json`.
-- Flags: `--source <file>`, `--background <hex>` (default `#ffffff`), `--color <hex|original>` (default `#ffffff`), `--out <dir>`, `--force`.
-- Without `--source`: if nsh.json `icon` is a string ending in `.png`, use it as the source and say so; otherwise exit 2 with `give the mark: supernsh-icon-generator init --source logo.svg`.
+- Flags: `--source <file>`, `--background <hex>` (required: no default, because a white plate under the default white mark is a blank icon; exit 2 without it), `--color <hex|original>` (default `#ffffff`, or `original` when the source comes from nsh.json), `--out <dir>`, `--force`.
+- Without `--source`: if nsh.json `icon` is a string ending in `.png`, use it as the source with `--color` defaulting to `original` (it is a full-colour app icon) and say so; otherwise exit 2 with `give the mark: supernsh-icon-generator init --source logo.svg`.
 - Refuses to overwrite without `--force` (exit 2). Writes through `formatConfig` and prints `wrote icon-generator.json; next: supernsh-icon-generator generate`.
 
 **`generate`**: write every managed output, the lock and nsh.json `icon`. A leading UTF-8 BOM in nsh.json or the config is skipped when parsing and kept when nsh.json is rewritten.
@@ -630,7 +630,8 @@ Severity `error` fails `check`; `warn` does not (unless `--deny-warnings`) and c
 | `android-mark-small` | warn | the painted box's longer side (lock `box` × mark side) < 36 dp (341.3 px), half the viewport. Not Google's 48 dp: a square logo inside the 66 dp circle is at most 46.7 dp |
 | `ios-mark-near-edge` | warn | iOS `reachPx` > 460.8 px |
 | `web-safe-zone` | warn | web `reachPx` > 409.6 px (outside the maskable 40% circle) |
-| `low-contrast` | warn | solid background and hex mark colour with WCAG contrast < 3:1, per platform |
+| `low-contrast` | warn | solid background and hex mark colour with WCAG contrast < 3:1 (and at least 1.2:1), per platform |
+| `mark-invisible` | error | the same pair under 1.2:1: the icon is a blank plate (e.g. a white mark on a white background) |
 | `source-low-res` | warn | PNG source shorter side < 1024 px |
 
 **E. NSH 0.8 gaps** (warn; each says what the user will see and that the tool cannot change it without an NSH change)

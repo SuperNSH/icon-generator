@@ -61,8 +61,33 @@ describe("init", () => {
       source: "mark.svg",
       background: "#315bd6",
     });
+    expect((await run("init", "--cwd", app, "--source", "mark.svg", "--background", "#315bd6")).code).toBe(2);
+    expect((await run("init", "--cwd", app, "--source", "mark.svg", "--background", "#315bd6", "--force")).code).toBe(
+      0,
+    );
+  });
+
+  test("needs --background; a source from nsh.json keeps its colours", async () => {
+    const app = await tmpCopy("app");
+    await rm(join(app, "icon-generator.json"));
     expect((await run("init", "--cwd", app, "--source", "mark.svg")).code).toBe(2);
-    expect((await run("init", "--cwd", app, "--source", "mark.svg", "--force")).code).toBe(0);
+    await copyFile(fixture("marks/logo.png"), join(app, "logo.png"));
+    await setJson(join(app, "nsh.json"), (n) => void (n.icon = "logo.png"));
+    expect((await run("init", "--cwd", app, "--background", "#ffffff")).code).toBe(0);
+    expect(await json(join(app, "icon-generator.json"))).toEqual({
+      version: 1,
+      source: "logo.png",
+      background: "#ffffff",
+      mark: { color: "original" },
+    });
+  });
+
+  test("a white mark on a white plate is an error, not a warning", async () => {
+    const app = await tmpCopy("app");
+    await setJson(join(app, "icon-generator.json"), (c) => void (c.background = "#ffffff"));
+    const r = await run("generate", "--cwd", app);
+    expect(r.code).toBe(1);
+    expect(problemIds(r.stdout)).toContain("mark-invisible");
   });
 });
 

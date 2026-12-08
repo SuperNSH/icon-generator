@@ -73,6 +73,7 @@ export const RULES: readonly RuleDef[] = [
   r("ios-mark-near-edge", "warn", "analytic", "the iOS mark reaches the mask's corners"),
   r("web-safe-zone", "warn", "analytic", "the web mark leaves the maskable 40% circle"),
   r("low-contrast", "warn", "analytic", "the mark and background contrast is under 3:1"),
+  r("mark-invisible", "error", "analytic", "the mark and background contrast is under 1.2:1"),
   r("source-low-res", "warn", "analytic", "the PNG source is under 1024 px"),
   r("gap-android-notification", "warn", "gap", "NSH 0.8 has no Android notification icon"),
   r("gap-ios-appearances", "warn", "gap", "NSH 0.8 ships no iOS dark, tinted or clear icons"),
@@ -318,7 +319,16 @@ export function analyticRules(
     const rp = config.platforms[p];
     if (!rp || rp.background.kind !== "solid" || rp.color === "original" || rp.shape === "none") continue;
     const ratio = contrastRatio(parseHex(rp.color), parseHex(rp.background.color));
-    if (ratio < 3)
+    if (ratio < 1.2)
+      out.push(
+        problem(
+          "mark-invisible",
+          `On ${p} the mark ${rp.color} on ${rp.background.color} has contrast ${r2(ratio)}:1: the icon is a blank plate.`,
+          "pick a mark colour or background further apart",
+          { platform: p },
+        ),
+      );
+    else if (ratio < 3)
       out.push(
         problem(
           "low-contrast",

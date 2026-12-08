@@ -10,8 +10,8 @@ export async function run(args: string[], ctx: Ctx): Promise<number> {
     args,
     options: {
       source: { type: "string" },
-      background: { type: "string", default: "#ffffff" },
-      color: { type: "string", default: "#ffffff" },
+      background: { type: "string" },
+      color: { type: "string" },
       out: { type: "string" },
       force: { type: "boolean", default: false },
     },
@@ -19,19 +19,24 @@ export async function run(args: string[], ctx: Ctx): Promise<number> {
   });
   if (!values.force && (await readIfExists(ctx.configPath)))
     throw new Fatal(`${display(ctx, ctx.configPath)} exists; pass --force to overwrite it`);
+  // No default: a white plate under the default white mark is a blank icon.
+  if (!values.background) throw new Fatal('give the plate colour: supernsh-icon-generator init --background "#315bd6"');
   let source = values.source;
+  let color = values.color ?? "#ffffff";
   if (!source) {
     const nsh = await readFile(join(ctx.cwd, "nsh.json"), "utf8").catch(() => null);
     const icon = nsh ? readNshIcon(nsh).icon : undefined;
     if (typeof icon !== "string" || !/\.png$/i.test(icon))
       throw new Fatal("give the mark: supernsh-icon-generator init --source logo.svg");
     source = icon;
+    // A full-colour app icon keeps its colours unless --color says otherwise.
+    color = values.color ?? "original";
     ctx.out.stdout(`using nsh.json "icon" (${icon}) as the source`);
   }
   const configDir = join(ctx.configPath, "..");
   const rel = (p: string) => toPosix(relative(configDir, join(ctx.cwd, p)));
   const json: Record<string, unknown> = { version: 1, source: rel(source), background: values.background };
-  if (values.color !== "#ffffff") json.mark = { color: values.color };
+  if (color !== "#ffffff") json.mark = { color };
   if (values.out) json.out = rel(values.out);
   const r = parseConfig(json);
   if ("errors" in r) throw new Fatal(r.errors.map((e) => e.message).join("\n"));
