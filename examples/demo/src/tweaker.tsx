@@ -97,6 +97,16 @@ function Toggle(props: { testID: string; label: string; checked: boolean; onChan
   );
 }
 
+// What an input shows while the user types: follows the value unless the text already means it.
+function draft(value: () => string, means: (text: string, value: string) => boolean) {
+  const text = signal(value());
+  effect(() => {
+    const v = value();
+    if (!untracked(() => means(text(), v))) text.set(v);
+  });
+  return text;
+}
+
 // Takes any value in range, for values a slider step cannot hit.
 function NumberField(props: {
   testID: string;
@@ -106,11 +116,10 @@ function NumberField(props: {
   max: number;
   onChange: (v: number) => void;
 }) {
-  const text = signal(fixed(props.value));
-  effect(() => {
-    const v = props.value;
-    if (untracked(() => Number(text())) !== v) text.set(fixed(v));
-  });
+  const text = draft(
+    () => fixed(props.value),
+    (t, v) => Number(t) === Number(v),
+  );
   return (
     <Input
       testID={props.testID}
@@ -179,16 +188,21 @@ function OffsetControl(props: { id: string; value: [number, number]; onChange: (
 }
 
 function HexField(props: { testID: string; label: string; value: string; onChange: (hex: string) => void }) {
+  const text = draft(
+    () => props.value,
+    (t, v) => t.trim().toLowerCase() === v,
+  );
   return (
     <View class="flex-row items-center gap-2">
       <ColorStop testID={`${props.testID}-pick`} label={props.label} color={props.value} onPick={props.onChange} />
       <Input
         testID={props.testID}
-        value={props.value}
+        value={text()}
         accessibilityLabel={props.label}
         autoCapitalize="none"
         autoCorrect={false}
         onChange={(event) => {
+          text.set(event.value);
           if (HEX.test(event.value.trim())) props.onChange(event.value.trim().toLowerCase());
         }}
         class={`w-24 ${input}`}
@@ -578,16 +592,23 @@ function PerPlatform() {
 }
 
 function PathField(props: { testID: string; label: string; value: string; onChange: (v: string) => void }) {
+  const text = draft(
+    () => props.value,
+    (t, v) => t.trim() === v,
+  );
   return (
     <View class="gap-1">
       <Text class="text-xs font-medium text-muted-foreground">{props.label}</Text>
       <Input
         testID={props.testID}
-        value={props.value}
+        value={text()}
         accessibilityLabel={props.label}
         autoCapitalize="none"
         autoCorrect={false}
-        onChange={(event) => props.onChange(event.value.trim())}
+        onChange={(event) => {
+          text.set(event.value);
+          props.onChange(event.value.trim());
+        }}
         class={input}
       />
     </View>
