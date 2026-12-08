@@ -1,6 +1,6 @@
 {
   "name": "supernsh-icon-generator",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Writes an NSH app's icons for every platform from one mark, and checks them.",
   "license": "MIT",
   "type": "module",
