@@ -232,6 +232,8 @@ function preview(scr: Screen, s: State, L: ReturnType<typeof layout>): void {
   const title = scene ? `Preview ${i + 1}/${d.scenes.length}  ${scene.title}` : "Preview";
   scr.box(L.preview.x, L.preview.y, L.preview.w, L.preview.h, title, "[ ]");
   const area = L.image;
+  // The field's own row has room for only the start of its error.
+  if (s.edit?.error) return void message(scr, area, s.edit.error, RED);
   if (s.source.kind === "error") return void message(scr, area, s.source.message, RED);
   if (s.source.kind !== "ok") return void message(scr, area, "loading the source...", DIM);
   if (!scene) return void message(scr, area, "no platform is managed", DIM);

@@ -33,7 +33,7 @@ The settings, in order:
 
 | Row | Keys |
 |---|---|
-| Source | Enter edits the path; Tab completes it (directories, `.svg`, `.png`). The file is loaded and measured before the config takes it; a path that fails keeps the field open with the error. |
+| Source | Enter edits the path; Tab completes it (directories, `.svg`, `.png`). The file is loaded and measured before the config takes it; a path that fails keeps the field open, with the error in the preview pane. |
 | Background | ←/→ or Enter: solid, linear, radial |
 | colour / stop N | Enter edits the hex; `1`..`8` pick a preset |
 | angle (linear), radius and centre (radial) | ←/→ steps; Enter types a value; Del resets |

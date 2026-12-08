@@ -64,6 +64,15 @@ test("a long source path scrolls so the cursor and the text around it stay visib
   expect(scr.cellText(scr.cursor!.x, y)).toBe("a");
 });
 
+test("a text field's whole error is shown at 60x20", () => {
+  let [s] = press(editing({ cols: 60, rows: 20 }), "enter");
+  const error = "bad.svg: a tag is not closed at line 3, column 14 (expected </g>)";
+  s = { ...s, edit: { ...s.edit!, error } };
+  const scr = view(s);
+  const all = Array.from({ length: scr.rows }, (_, y) => line(scr, y)).join("\n");
+  for (const word of error.split(" ")) expect(all).toContain(word);
+});
+
 function boxed(scr: Screen, w: number): boolean {
   const x = Math.floor((scr.cols - w) / 2);
   let top = -1;
