@@ -3,12 +3,19 @@ import { ColorSwatch, Input, Switch } from "nsh/base";
 import {
   MarkError,
   PLATFORMS,
+  backgroundKind,
+  entryOf,
   formatConfig,
-  parseHex,
+  ignorable,
+  markPresets,
   parseMark,
-  relativeLuminance,
-  toHex,
+  stopColor,
+  switchBackground,
+  withIgnore,
+  withStop,
   type Background,
+  type BackgroundKind,
+  type Entry,
   type MarkColor,
   type Platform,
   type Shape,
@@ -20,7 +27,6 @@ import {
   command,
   config,
   dirty,
-  entryOf,
   platformTab,
   preset,
   problems,
@@ -34,7 +40,6 @@ import {
   usePasted,
   usePreset,
   wallpaper,
-  type Entry,
 } from "./state";
 import { Button, control } from "./ui/button";
 import { ColorStop, swatch } from "./ui/color";
@@ -49,27 +54,6 @@ const input = "rounded-md border border-input bg-background px-2 py-1.5 font-mon
 
 const round = (v: number, step: number) => Math.round(v / step) * step;
 const fixed = (v: number) => String(Math.round(v * 10000) / 10000);
-
-function mix(a: string, b: string, t: number): string {
-  const x = parseHex(a);
-  const y = parseHex(b);
-  const m = (u: number, v: number) => Math.round(u + (v - u) * t);
-  return toHex({ r: m(x.r, y.r), g: m(x.g, y.g), b: m(x.b, y.b) });
-}
-
-function stopColor(s: Stop): string {
-  return typeof s === "string" ? s : s.color;
-}
-
-function firstColor(bg: Background): string {
-  return typeof bg === "string" ? bg : stopColor(bg.stops[0] ?? "#000000");
-}
-
-// A tinted colour that stands out on the background, offered next to white and black.
-function contrastOf(bg: Background): string {
-  const c = firstColor(bg);
-  return relativeLuminance(parseHex(c)) > 0.4 ? mix(c, "#000000", 0.7) : mix(c, "#ffffff", 0.8);
-}
 
 function Section(props: { title: string; children: JSX.Element }) {
   return (
@@ -229,7 +213,7 @@ function ColorEditor(props: {
       />
       <If when={!original()}>
         <View class="flex-row flex-wrap items-center gap-2">
-          <Each of={["#ffffff", "#000000", contrastOf(props.background)]}>
+          <Each of={markPresets(props.background)}>
             {(c) => (
               <ColorSwatch
                 color={c()}
@@ -246,27 +230,10 @@ function ColorEditor(props: {
   );
 }
 
-type Kind = "solid" | "linear" | "radial";
-
 function BackgroundEditor(props: { id: string; value: Background; onChange: (b: Background) => void }) {
-  const kind = (): Kind => (typeof props.value === "string" ? "solid" : props.value.type);
   const stops = (): Stop[] => (typeof props.value === "string" ? [props.value] : props.value.stops);
-  const switchTo = (k: Kind) => {
-    const c = firstColor(props.value);
-    const two: Stop[] = stops().length > 1 ? stops() : [c, mix(c, "#ffffff", 0.35)];
-    if (k === "solid") props.onChange(c);
-    else if (k === "linear") props.onChange({ type: "linear", angle: 135, stops: two });
-    else props.onChange({ type: "radial", stops: two });
-  };
-  const setStop = (i: number, hex: string) => {
-    const v = props.value;
-    if (typeof v === "string") return props.onChange(hex);
-    const next = v.stops.map((s, j) => {
-      if (j !== i) return s;
-      return typeof s === "string" ? hex : { ...s, color: hex };
-    });
-    props.onChange({ ...v, stops: next });
-  };
+  const switchTo = (k: BackgroundKind) => props.onChange(switchBackground(props.value, k));
+  const setStop = (i: number, hex: string) => props.onChange(withStop(props.value, i, hex));
   const linear = () => (typeof props.value === "object" && props.value.type === "linear" ? props.value : null);
   const radial = () => (typeof props.value === "object" && props.value.type === "radial" ? props.value : null);
   return (
@@ -274,7 +241,7 @@ function BackgroundEditor(props: { id: string; value: Background; onChange: (b: 
       <Segmented
         label="Background"
         testID={`bg-${props.id}`}
-        value={kind()}
+        value={backgroundKind(props.value)}
         onChange={switchTo}
         options={[
           { id: "solid", label: "Solid" },
@@ -615,13 +582,6 @@ function PathField(props: { testID: string; label: string; value: string; onChan
   );
 }
 
-// Warnings shown now, and those already ignored, can be ignored by id.
-function ignorable(): string[] {
-  const ids = new Set(config().ignore ?? []);
-  for (const p of problems()) if (p.severity === "warn") ids.add(p.id);
-  return [...ids].sort();
-}
-
 function Files() {
   const viewBox = () => config().viewBox?.join(" ") ?? "";
   return (
@@ -659,18 +619,13 @@ function Files() {
         onChange={(v) => v !== "" && update((c) => (c.nshJson = v))}
       />
       <Text class="text-xs font-medium text-muted-foreground">Ignored warnings</Text>
-      <Each of={ignorable()} key={(id) => id}>
+      <Each of={ignorable(config(), problems())} key={(id) => id}>
         {(id) => (
           <Toggle
             testID={`ignore-${id()}`}
             label={id()}
             checked={(config().ignore ?? []).includes(id())}
-            onChange={(on) =>
-              update((c) => {
-                const rest = (c.ignore ?? []).filter((x) => x !== id());
-                c.ignore = on ? [...rest, id()].sort() : rest;
-              })
-            }
+            onChange={(on) => config.set(withIgnore(config(), id(), on))}
           />
         )}
       </Each>

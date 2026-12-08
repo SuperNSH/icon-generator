@@ -76,7 +76,7 @@ export function backgroundKind(bg: Background): BackgroundKind {
   return typeof bg === "string" ? "solid" : bg.type;
 }
 
-function stopColor(s: Stop): string {
+export function stopColor(s: Stop): string {
   return typeof s === "string" ? s : s.color;
 }
 

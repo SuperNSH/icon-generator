@@ -44,6 +44,7 @@ export {
   firstColor,
   ignorable,
   markPresets,
+  stopColor,
   switchBackground,
   withConfig,
   withEntry,

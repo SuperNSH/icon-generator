@@ -63,6 +63,7 @@ test("index exports the demo API", () => {
     "switchBackground",
     "withStop",
     "firstColor",
+    "stopColor",
     "markPresets",
   ];
   for (const name of values) expect({ name, exported: name in core }).toEqual({ name, exported: true });
