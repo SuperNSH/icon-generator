@@ -7,6 +7,7 @@ export type {
   DecodedPng,
   Image,
   Lock,
+  LockOutput,
   MarkColor,
   MarkMetrics,
   NshIcon,

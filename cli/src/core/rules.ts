@@ -365,9 +365,17 @@ function safeZone(t: PixelTarget, png: DecodedPng, out: Problem[]): void {
   const w = png.image.width;
   const k = w / ANDROID.canvas;
   const c = w / 2;
-  let max = 0;
-  for (let y = 0; y < w; y++)
-    for (let x = 0; x < w; x++) if (alphaAt(png, x, y) >= 8) max = Math.max(max, Math.hypot(x + 0.5 - c, y + 0.5 - c));
+  const d = png.image.data;
+  let max2 = 0;
+  for (let y = 0; y < w; y++) {
+    const dy = y + 0.5 - c;
+    for (let x = 0; x < w; x++) {
+      if (d[(y * w + x) * 4 + 3]! < 8) continue;
+      const dx = x + 0.5 - c;
+      if (dx * dx + dy * dy > max2) max2 = dx * dx + dy * dy;
+    }
+  }
+  const max = Math.sqrt(max2);
   if (max <= ANDROID.safeRadius * k + 1) return;
   const dp = r1(max / (ANDROID.pxPerDp * k));
   const fix =

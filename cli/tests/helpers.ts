@@ -47,11 +47,14 @@ export function px(img: Image, x: number, y: number): number[] {
 
 // Largest distance from (cx, cy) of a pixel centre with alpha >= min.
 export function maxAlphaDistance(img: Image, cx: number, cy: number, min = 8): number {
-  let max = 0;
+  let max2 = 0;
   for (let y = 0; y < img.height; y++)
-    for (let x = 0; x < img.width; x++)
-      if (img.data[(y * img.width + x) * 4 + 3]! >= min) max = Math.max(max, Math.hypot(x + 0.5 - cx, y + 0.5 - cy));
-  return max;
+    for (let x = 0; x < img.width; x++) {
+      if (img.data[(y * img.width + x) * 4 + 3]! < min) continue;
+      const d2 = (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2;
+      if (d2 > max2) max2 = d2;
+    }
+  return Math.sqrt(max2);
 }
 
 export function alphaBox(img: Image, min = 128): [number, number, number, number] {
