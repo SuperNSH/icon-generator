@@ -1,5 +1,6 @@
 // A VT screen model: what a terminal shows after the bytes a program wrote. Imports nothing.
-// Cursor movement, erase, SGR, autowrap (?7) with a pending-wrap column; APC, OSC and DCS strings skipped.
+// Cursor movement, erase, SGR, autowrap (?7) with a pending-wrap column, the alternate screen (?1049);
+// APC, OSC and DCS strings skipped.
 
 export interface VtStyle {
   fg: number; // -1 default, 0..255 indexed, 0x1000000 | rgb
@@ -22,6 +23,7 @@ export class Vt {
   private wrapPending = false;
   private saved = { x: 0, y: 0 };
   private pending = "";
+  private main: { chars: string[][]; styles: VtStyle[][]; x: number; y: number } | null = null;
 
   constructor(
     public cols: number,
@@ -145,6 +147,7 @@ export class Vt {
         for (const m of nums) {
           if (m === 7) this.autowrap = final === "h";
           if (m === 25) this.cursorVisible = final === "h";
+          if (m === 1049) this.alternate(final === "h");
         }
       }
       return;
@@ -186,6 +189,19 @@ export class Vt {
       case "m":
         this.sgr(nums);
         break;
+    }
+  }
+
+  // ?1049: the main screen and cursor are kept while the alternate screen shows, and come back after.
+  private alternate(on: boolean): void {
+    if (on && !this.main) {
+      this.main = { chars: this.chars, styles: this.styles, x: this.x, y: this.y };
+      this.chars = [];
+      this.styles = [];
+      for (let y = 0; y < this.rows; y++) this.blankRow(y);
+    } else if (!on && this.main) {
+      ({ chars: this.chars, styles: this.styles, x: this.x, y: this.y } = this.main);
+      this.main = null;
     }
   }
 
