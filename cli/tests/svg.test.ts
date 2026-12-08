@@ -26,6 +26,12 @@ describe("parseMark", () => {
     expect(eq.ids).toEqual(["open-pages"]);
   });
 
+  test('a ">" inside a quoted attribute does not end the tag', () => {
+    const m = parseMark(svg('<circle data-x="a>b" aria-label=\'c > d\' cx="5" cy="5" r="5"/>'), "q.svg");
+    expect(m.inner).toContain('cx="5"');
+    expect(m.inner).toContain("r=");
+  });
+
   test("refusals name the reason", async () => {
     expect(() => parseMark(svg("<text>A</text>"), "t.svg")).toThrow("convert the text to outlines");
     expect(() => parseMark(svg("<script>x()</script>"), "s.svg")).toThrow("<script>");

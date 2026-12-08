@@ -32,6 +32,19 @@ interface Attr {
   value: string; // raw, entities kept, safe inside double quotes
 }
 
+// The ">" that ends the tag at i; a ">" inside a quoted attribute value is legal XML and does not.
+function tagEnd(text: string, i: number): number {
+  let quote = "";
+  for (let j = i + 1; j < text.length; j++) {
+    const c = text[j]!;
+    if (quote) {
+      if (c === quote) quote = "";
+    } else if (c === '"' || c === "'") quote = c;
+    else if (c === ">") return j;
+  }
+  return -1;
+}
+
 function parseAttrs(src: string, path: string): Attr[] {
   const attrs: Attr[] = [];
   const re = /([^\s=/>]+)\s*=\s*("([^"]*)"|'([^']*)')/g;
@@ -111,7 +124,7 @@ export function parseMark(text: string, path: string): Mark {
       continue;
     }
     if (text[i] === "<") {
-      const end = text.indexOf(">", i);
+      const end = tagEnd(text, i);
       if (end < 0) throw new MarkError(path, "a tag is not closed");
       const raw = text.slice(i + 1, end);
       i = end + 1;
