@@ -1,6 +1,15 @@
 // Every rule check and generate report (5.5). Pixel rules take decoded images, not files.
 import { contrastRatio, parseHex } from "./color";
-import { ANDROID, IOS_EDGE_PX, SQUIRCLE_RADIUS, WEB_SAFE_PX, bodyOf, maxSize, reachPx } from "./geometry";
+import {
+  ANDROID,
+  IOS_EDGE_PX,
+  SQUIRCLE_RADIUS,
+  WEB_SAFE_PX,
+  WORST_CASE_METRICS,
+  bodyOf,
+  maxSize,
+  reachPx,
+} from "./geometry";
 import { deepEqual } from "./nshjson";
 import { continuousRect, rasterizePath } from "./shapes";
 import type {
@@ -724,6 +733,22 @@ export function gapRules(config: ResolvedConfig, nshJson: unknown): Problem[] {
   ];
   for (const [p, id, msg] of gaps) if (config.platforms[p]) out.push(problem(id, msg, CANNOT, { platform: p }));
   return out;
+}
+
+// What generate would report about this config before rendering: predicted safe zones instead of pixel rules.
+export function draftRules(
+  config: ResolvedConfig,
+  metrics: MarkMetrics | null,
+  nshJson: unknown,
+  sourceSize?: [number, number],
+): Problem[] {
+  return [
+    ...analyticRules(config, metrics ?? WORST_CASE_METRICS, {
+      predictSafeZone: true,
+      ...(sourceSize ? { sourceSize } : {}),
+    }),
+    ...gapRules(config, nshJson),
+  ];
 }
 
 export function applyIgnore(problems: Problem[], ignore: string[]): { shown: Problem[]; ignored: number } {

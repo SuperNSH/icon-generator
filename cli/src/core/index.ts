@@ -23,7 +23,7 @@ export type {
   Stop,
 } from "./types";
 export { PLATFORMS } from "./types";
-export { contrastRatio, parseHex, relativeLuminance, toHex } from "./color";
+export { contrastRatio, mix, parseHex, relativeLuminance, toHex } from "./color";
 export { ConfigError, PLATFORM_DEFAULTS, formatConfig, parseConfig, resolveConfig } from "./config";
 export type { Mark } from "./svg";
 export { MarkError, embedMark, parseMark, readPngHeader } from "./svg";
@@ -32,8 +32,23 @@ export { ANDROID_MASKS, circle, continuousRect, maskPath, rasterizePath, rounded
 export { composeAll, composeMarkProbe, composePlatform } from "./compose";
 export { JsonError, buildNshIcon, patchNshJson, readNshIcon, tokenizeJson } from "./nshjson";
 export type { PixelTarget, RuleDef } from "./rules";
-export { RULES, analyticRules, applyIgnore, gapRules, nshRules, pixelRules } from "./rules";
+export { RULES, analyticRules, applyIgnore, draftRules, gapRules, nshRules, pixelRules } from "./rules";
 export { LockError, OUTPUT_FILES, buildLock, canonicalInputs, formatLock, parseLock } from "./lock";
 export { dirnamePath, joinPath, relativePath, toPosix } from "./paths";
 export type { Scene, SceneId } from "./preview";
 export { SCENE_IDS, previewScenes } from "./preview";
+export type { BackgroundKind, Entry } from "./edit";
+export {
+  backgroundKind,
+  entryOf,
+  firstColor,
+  ignorable,
+  markPresets,
+  switchBackground,
+  withConfig,
+  withEntry,
+  withIgnore,
+  withManaged,
+  withOverride,
+  withStop,
+} from "./edit";

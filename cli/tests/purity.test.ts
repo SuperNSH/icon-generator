@@ -50,6 +50,20 @@ test("index exports the demo API", () => {
     "toPosix",
     "SCENE_IDS",
     "previewScenes",
+    "mix",
+    "draftRules",
+    "entryOf",
+    "withConfig",
+    "withEntry",
+    "withManaged",
+    "withOverride",
+    "withIgnore",
+    "ignorable",
+    "backgroundKind",
+    "switchBackground",
+    "withStop",
+    "firstColor",
+    "markPresets",
   ];
   for (const name of values) expect({ name, exported: name in core }).toEqual({ name, exported: true });
 });

@@ -32,6 +32,14 @@ export function relativeLuminance(c: Rgb): number {
   return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
 }
 
+// Linear blend of two hex colours: t = 0 is a, 1 is b.
+export function mix(a: string, b: string, t: number): string {
+  const x = parseHex(a);
+  const y = parseHex(b);
+  const m = (u: number, v: number) => Math.round(u + (v - u) * t);
+  return toHex({ r: m(x.r, y.r), g: m(x.g, y.g), b: m(x.b, y.b) });
+}
+
 export function contrastRatio(a: Rgb, b: Rgb): number {
   const la = relativeLuminance(a);
   const lb = relativeLuminance(b);

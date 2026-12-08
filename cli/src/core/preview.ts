@@ -1,5 +1,5 @@
 // The demo's scenes (6.3). Each embeds the composed SVG the CLI rasterises and draws the platform's treatment around it.
-import { parseHex, toHex } from "./color";
+import { mix } from "./color";
 import { composePlatform } from "./compose";
 import { ANDROID, WORST_CASE_METRICS, fmt, reachPx } from "./geometry";
 import { circle, continuousRect, maskPath, roundedRect, type AndroidMask } from "./shapes";
@@ -164,13 +164,6 @@ function iosLike(config: ResolvedConfig): ResolvedPlatform | undefined {
   if (config.platforms.ios) return config.platforms.ios;
   const a = config.platforms.android;
   return a ? { ...a, platform: "ios", shape: "square", inset: 0, radius: 0 } : undefined;
-}
-
-function mix(a: string, b: string, t: number): string {
-  const x = parseHex(a);
-  const y = parseHex(b);
-  const m = (u: number, v: number) => Math.round(u + (v - u) * t);
-  return toHex({ r: m(x.r, y.r), g: m(x.g, y.g), b: m(x.b, y.b) });
 }
 
 // Material 3's themed-icon tones, approximated from the accent by mixing with white and black.
