@@ -1,0 +1,6 @@
+{
+  "name": "Fixture",
+  "id": "dev.supernsh.fixture",
+  "icon": "assets/icon.png",
+  "entry": "App.tsx"
+}

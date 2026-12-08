@@ -1,0 +1,10 @@
+{
+  "name": "Fixture",
+  "icon": {
+    "android": "assets/icon.png",
+    "ios": "assets/icon.png",
+    "macos": "assets/icon.png",
+    "web": "custom/web.png"
+  },
+  "entry": "App.tsx"
+}

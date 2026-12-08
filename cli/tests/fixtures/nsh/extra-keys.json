@@ -1,0 +1,8 @@
+{
+  "name": "Fixture",
+  "icon": {
+    "default": "assets/icon.png",
+    "apple": { "foreground": "a.png", "background": "#000000" },
+    "android": { "foreground": "fg.png", "background": "blue", "extra": "x.png" }
+  }
+}

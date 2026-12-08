@@ -1,0 +1,5 @@
+{
+	"name": "Fixture",
+	"id": "dev.supernsh.tabs",
+	"entry": "App.tsx"
+}
