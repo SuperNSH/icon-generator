@@ -702,8 +702,8 @@ All scenes draw at 1x in SVG px; the card shows them at their natural size (scal
 | Section | Scene | What it draws | Gap badge |
 |---|---|---|---|
 | Android | `android-masks` | four icons, 112 px each: background + foreground layers clipped by circle, squircle, rounded square, teardrop (3.5), on the wallpaper | none |
-| Android | `android-themed` | monochrome alpha painted in the "on" colour over the "container" colour, circle mask; light (container `#d8e2ff`, on `#001a41`) and dark (container `#284777`, on `#d8e2ff`) | none |
-| Android | `android-legacy-compare` | what a single-PNG `icon` gets: the iOS composition scaled to 66% on a white circle (approx.), next to the adaptive result | "This is what `"icon": "x.png"` gives" |
+| Android | `android-themed` | monochrome alpha painted in the "on" colour over the "container" colour, circle mask; tones mixed from the accent (light: container = accent 85% to white, on = accent 75% to black; dark: container = accent 45% to black, on = the light container); the default accent `#0067c0` gives about the Material blue `#d8e2ff`/`#001a41` and `#284777`/`#d8e2ff` | none |
+| Android | `android-legacy-compare` | what a single-PNG `icon` gets: the iOS composition scaled to 66% on a white circle (approx.), next to the adaptive result; with ios unmanaged, the Android settings drawn full bleed | none (`gap` is a rule id; the note starts "This is what `"icon": "x.png"` gives") |
 | Apple | `ios-home` | 180 px (60 pt @3x) continuous-corner mask r = 0.2237, on light and dark wallpaper | none |
 | Apple | `ios-dark` | approx.: background replaced by `#1c1c1e`→`#000000` linear, mark kept | `gap-ios-appearances` |
 | Apple | `ios-tinted` | approx.: icon luminance (Rec. 709) as alpha of the tint colour (default `#ff9f0a`) on `#000000` | `gap-ios-appearances` |
@@ -749,14 +749,14 @@ export const resolved = computed(() => resolveConfig(config()));
 export const scenes = computed(() => previewScenes(resolved(), assets(), metrics(), { themeAccent: accent(), wallpaper: wallpaper() }));
 export const problems = computed(() => [...analyticRules(resolved(), metrics() ?? WORST_CASE_METRICS, { predictSafeZone: true }), ...gapRules(resolved(), null)]);
 ```
-Presets (Wide, Square) set `assets` to `WIDE_MARK` / `SQUARE_MARK` and `metrics` to their committed metrics in `marks.ts` (Square: reach 1.4142), so the 8.6 test is deterministic.
+Presets (Wide, Square) set `assets` to `WIDE_MARK` / `SQUARE_MARK` and `metrics` to their committed metrics in `marks.ts` (Square: reach 1.4129 as measured by the CLI, Wide 0.9995), so the 8.6 test is deterministic.
 - Open project (desktop, `platform.desktop`): `Picker.pickFiles` returns a `PickedFile` with name, type, size and bytes but no path (NSH 0.8.0 d.ts), so it cannot find the source or save back; the demo takes the app directory as an absolute path in an `Input` (testID `project-dir`) + Open. It reads `<dir>/icon-generator.json` with `readFile` from `fs/promises` (NSH caps one `readFile`; read a large PNG source in chunks through a file handle) → `parseConfig` (errors listed, project not opened) → the source (SVG text, or PNG bytes → base64 + size from core `readPngHeader`) and `<out>/icon-generator.lock.json` (`parseLock` → `metrics`; missing → null), joined with `core/paths.ts`.
 - Save: `writeFile(<dir>/icon-generator.json, formatConfig(config()))`, `savedText` updated, toast `Saved. Run supernsh-icon-generator generate --cwd <dir>`. The demo never writes PNGs or nsh.json: `generate` does, so the lock and the files never disagree.
 - Phones and web: no Open/Save; Copy config and Copy command.
 
 ### 6.6 How the demo imports core
 `examples/demo/src/core.ts` is the only file that names core's location; everything else imports `./core`. Two ways, settled by the first CI run (Q1). A plain relative import of `../../../cli/src/core` is not an option: NSH's bundler refuses it ("… which is outside the app's directory: the files an app imports ship with it, so move it inside").
-- A (preferred, icons' pattern): root `nsh.json` `{ "nsh": ">=0.8.1", "exports": { "supernsh-icon-generator/core": "cli/src/core/index.ts" } }`; demo `"dependencies": { "supernsh-icon-generator": { "path": "../.." } }`; `core.ts`: `export * from "supernsh-icon-generator/core";`. Risk: a path dependency with no `Cargo.toml` has no precedent in the org. Evidence it works: NSH's own message "not an nshm: it has neither nsh.json nor Cargo.toml" (either one is enough), "`platform` is for an nshm with Rust" (so nshms without Rust exist), and export paths must be inside the nshm directory, which `cli/src/core/index.ts` is.
+- A (preferred, icons' pattern): root `nsh.json` `{ "name": "supernsh-icon-generator", "version": "0.0.0", "nsh": ">=0.8.1", "exports": { "supernsh-icon-generator/core": "cli/src/core/index.ts" } }`; demo `"dependencies": { "supernsh-icon-generator": { "path": "../.." } }`; `core.ts`: `export * from "supernsh-icon-generator/core";`. Risk: a path dependency with no `Cargo.toml` has no precedent in the org. Evidence it works: NSH's own message "not an nshm: it has neither nsh.json nor Cargo.toml" (either one is enough), "`platform` is for an nshm with Rust" (so nshms without Rust exist), and export paths must be inside the nshm directory, which `cli/src/core/index.ts` is. Local evidence (package B, nsh 0.8.0, `nsh check` only): a root nsh.json without `"name"` and `"version"` is refused (`nsh.json has no "name"`, then `no "version"`; icons gets both from Cargo.toml); with them, and the `nsh` gate lowered to `>=0.8.0` in a temp copy, `nsh check` resolves `supernsh-icon-generator/core` and type-checks core under NSH's tsconfig with no errors. `nsh build` and `package` are still CI's to settle.
 - B (fallback, icons' gallery-files pattern; the script is package B's, the `demo-check` step package C's): `scripts/sync-demo-core.sh` copies `cli/src/core/*.ts` to `examples/demo/src/core/` (committed, each file headed `// Generated by scripts/sync-demo-core.sh; edit cli/src/core.`); `core.ts`: `export * from "./core/index";`; `demo-check` runs the script, then `git diff --exit-code -- examples/demo`. No root nsh.json.
 Pick the first that passes `nsh check`, `nsh build` (no warnings) and `nsh package --target web` in a `workflow_dispatch` run with `demo: true`; record the result in `docs/decisions.md` and delete the other option's files. If neither works, raise it with the owner.
 
@@ -994,9 +994,15 @@ jobs:
         run: |
           bun install --frozen-lockfile
           bunx tsc
-          bunx oxlint --deny-warnings src tests ../examples/demo
-          bunx oxfmt --check src tests ../examples/demo
+          bunx oxlint --deny-warnings src tests
+          bunx oxfmt --check src tests
           bun test
+      # oxlint and oxfmt refuse paths with ".." ("PATH must not contain"), so the demo is linted from the root.
+      # Generated files (assets/icons/**, nsh.json "icon") are left out of the format check.
+      - name: The demo, linted and format-checked
+        run: |
+          cli/node_modules/.bin/oxlint --deny-warnings examples/demo
+          cli/node_modules/.bin/oxfmt -c cli/.oxfmtrc.json --check examples/demo/App.tsx examples/demo/src examples/demo/tests
 
   binaries:
     runs-on: ubuntu-latest
@@ -1238,7 +1244,7 @@ jobs:
 Same interface as icons'. `versions`, `version`, `notes` verbatim. Replaced:
 - `published VER` (needs `GH_TOKEN`): 0 when `gh release view "vVER" --json assets -q '.assets[].name'` lists every `supernsh-icon-generator-<target>` and its `.sha256`; 1 when the release or an asset is missing; 2 when `gh` fails otherwise.
 - `check VER`: exit 1 when VER is below the newest `v*` tag (`git ls-remote --tags origin 'v*'` + `sort -V`); exit 1 when an older tagged version in CHANGELOG lacks its binaries (`published` = 1), printing `recover it with: gh workflow run publish.yml -f tag=vX`.
-- `bump VER`: `jq --arg v "$1" '.version = $v' cli/package.json` (keep 2-space format, trailing newline); `sed` on README.md `releases/download/v[0-9][^/]*/` → `releases/download/v$1/`. No python, no cargo.
+- `bump VER`: `jq --arg v "$1" '.version = $v' cli/package.json` and the same on the root `nsh.json` (6.6 option A needs a `version` there; keep 2-space format, trailing newline); `sed` on README.md `releases/download/v[0-9][^/]*/` → `releases/download/v$1/`. No python, no cargo.
 
 ### 9.7 `evidence.yml`
 Later (1.5). Q4, Q5, Q6 and Q11 stay open until it exists; v0.1.0 ships the defaults in section 2.3 and 3.5.
@@ -1294,12 +1300,9 @@ Built (G0-G2). Remaining acceptance:
 - Once C adds them, `binaries` and all six `smoke` rows are green, and the `cli` job is green; A fixes any CLI-side failure.
 
 ### 10.5 Package B: demo
-Build order: after G1, `preview.ts` (6.3 scenes) with `preview.test.ts`, `ui/` (copied from icons' gallery), `scenes.tsx`, `tweaker.tsx`, `state.ts`, `project.ts`; after G2, `icon-source.svg` (a simple mark drawn for this repo, e.g. a rounded square split into four tiles), `icon-generator.json`, `bun cli/src/cli.ts generate --cwd examples/demo`, `nsh.json`, root `nsh.json` + `src/core.ts` (option A), `marks.ts`, `demo-mirror.test.ts`, `App.tsx` (G3); then `tests/app.test.tsx` (8.6).
-Acceptance:
-- `bun test` in `cli/` passes with `preview.test.ts` and `demo-mirror.test.ts`.
+Built (G3 and `tests/app.test.tsx`). Remaining acceptance, all CI:
 - On master: `demo-check` green (`check`, regenerate + `git diff`, `nsh check`, `nsh build` without warnings, `nsh test` with every 8.6 case) and all nine `demo` rows green including `inspect-package.sh`.
-- Every `SCENE_IDS` entry renders in the app as a card with testID `scene-<id>`; the tweaker writes every 2.2 key that v0.1.0 has (1.5 lists the ones it does not).
-- Q1 and Q8 outcomes sent to C.
+- Q1 settled by those runs (option A passes `nsh check` on 0.8.0 locally; switch to B only if `demo-check` or `demo` fails on the path dependency) and Q8 by `nsh check` plus the nine rows; B sends both outcomes to C.
 
 ### 10.6 Package C: CI/CD, docs, scripts, release
 Build order: after G0, `docs/config.md` (every key, default, range, precedence; examples: solid, linear gradient, per-platform override, unmanaged platform), `docs/platforms.md` (1.4 + 3.4 + 5.5 E, each claim with its evidence), `docs/decisions.md` (7.4), `scripts/release.sh` (9.6), `changelog-release.yml` (9.4), `publish.yml` (9.5), `scripts/inspect-package.sh` (9.2); after G2, the `binaries` and `smoke` jobs; after G3, the rest of 9.1 (G4); README (7.3) once the release URLs and the Pages URL exist; then G5.
