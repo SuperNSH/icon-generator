@@ -61,7 +61,7 @@ test("quit: clean quits; dirty asks; d, Esc, Ctrl+C and save-and-quit", () => {
   expect(press(asked, "escape")[0].dialog).toBeNull();
   const [saving, fx] = press(asked, "s");
   expect(saving.dialog).toEqual({ kind: "saving", after: "quit" });
-  expect(fx).toEqual([{ kind: "save", text: formatConfig(dirty.draft), write: true }]);
+  expect(fx).toEqual([expect.objectContaining({ kind: "save", text: formatConfig(dirty.draft), write: true })]);
   // Ctrl+C: cancels the text field, then asks, then quits.
   const [field] = press(dirty, "enter");
   expect(field.edit?.row).toBe("mark.size");
@@ -83,10 +83,12 @@ test("save: refused with a broken source; a clean draft saves without writing; a
   expect([rfx, r.status]).toEqual([[], expect.stringContaining("the source did not load")]);
   const clean = editing();
   const [, read] = press(clean, ctrl("s"));
-  expect(read).toEqual([{ kind: "read-config" }]);
+  expect(read).toEqual([{ kind: "read-config", configPath: clean.app!.configPath }]);
   let [s] = update(clean, { kind: "save-plan", diskText: clean.loadedText });
   expect(s.dialog).toMatchObject({ kind: "save", changes: [], disk: "same" });
-  expect(press(s, "enter")[1]).toEqual([{ kind: "save", text: formatConfig(clean.draft), write: false }]);
+  expect(press(s, "enter")[1]).toEqual([
+    expect.objectContaining({ kind: "save", text: formatConfig(clean.draft), write: false }),
+  ]);
   [s] = press(clean, "down", "down", "down", "down", "right");
   [s] = update(s, { kind: "save-plan", diskText: clean.loadedText });
   expect(s.dialog).toMatchObject({

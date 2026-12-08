@@ -27,7 +27,7 @@ export function press(s: State, ...keys: (string | Key)[]): [State, Effect[]] {
 export function editing(size = { cols: 80, rows: 24 }, config?: Config): State {
   const r = parseConfig(JSON.parse(text));
   if ("errors" in r) throw new Error("fixture config");
-  let s = initialState(size, { graphics: "blocks", truecolor: true }, APP, null);
+  let s = initialState(size, { graphics: "blocks", truecolor: true }, APP);
   [s] = update(s, {
     kind: "loaded",
     app: { dir: APP, configPath: join(APP, "icon-generator.json"), nshText },

@@ -13,13 +13,8 @@ import { EMPTY_CONFIG, type Effect, type Event, type State } from "./state";
 type Out = [State, Effect[]];
 
 export function update(s: State, ev: Event | EngineEvent): Out {
-  const fx: Effect[] = [];
-  if (s.opening) {
-    fx.push(s.opening);
-    s = { ...s, opening: null };
-  }
-  const [next, more] = handle(s, ev);
-  return settle(next, [...fx, ...more]);
+  const [next, fx] = handle(s, ev);
+  return settle(next, fx);
 }
 
 function handle(s: State, ev: Event | EngineEvent): Out {
@@ -38,7 +33,7 @@ function handle(s: State, ev: Event | EngineEvent): Out {
     case "resize":
       return [{ ...s, size: { cols: ev.cols, rows: ev.rows } }, []];
     case "eof":
-      return [s, [{ kind: "quit", code: 0 }]];
+      return [{ ...s, eof: true }, [{ kind: "quit", code: 0 }]];
     case "log":
       return [{ ...s, status: ev.text.split("\n")[0] ?? "" }, []];
     case "found":
@@ -100,7 +95,7 @@ function loaded(s: State, ev: Extract<Event, { kind: "loaded" }>): Out {
     loadedText: ev.text,
     source: { kind: "loading", path: ev.config.source },
   };
-  return [state, [loadSource(state, ev.config.source), { kind: "check" }]];
+  return [state, [loadSource(state, ev.config.source), check(state)]];
 }
 
 // nsh.json's "icon", when it is a PNG, is offered as the source with its own colours, as init does.
@@ -122,6 +117,20 @@ function startNew(s: State): Out {
     source: png ? { kind: "loading", path: png } : { kind: "none" },
   };
   return [state, png ? [loadSource(state, png)] : []];
+}
+
+function check(s: State): Effect {
+  return { kind: "check", dir: s.app!.dir, configPath: s.app!.configPath };
+}
+
+function saveEffect(s: State): Effect {
+  return {
+    kind: "save",
+    dir: s.app!.dir,
+    configPath: s.app!.configPath,
+    text: formatConfig(s.draft),
+    write: isDirty(s),
+  };
 }
 
 function loadSource(s: State, path: string): Effect {
@@ -368,10 +377,7 @@ function dialogKey(s: State, k: Key): Out {
       if (k.name === "down") return scroll(d.top + 1);
       if (k.name === "escape" || isCtrlC(k)) return close;
       if (k.name === "enter" && !d.blocked)
-        return [
-          { ...s, dialog: { kind: "saving", after: "stay" } },
-          [{ kind: "save", text: formatConfig(s.draft), write: isDirty(s) }],
-        ];
+        return [{ ...s, dialog: { kind: "saving", after: "stay" } }, [saveEffect(s)]];
       return [s, []];
     case "saving":
       return [s, []];
@@ -385,10 +391,7 @@ function dialogKey(s: State, k: Key): Out {
       if (k.name === "d" || isCtrlC(k)) return [s, [{ kind: "quit", code: 0 }]];
       if (k.name === "escape") return close;
       if (k.name === "s" && d.canSave === null)
-        return [
-          { ...s, dialog: { kind: "saving", after: "quit" } },
-          [{ kind: "save", text: formatConfig(s.draft), write: isDirty(s) }],
-        ];
+        return [{ ...s, dialog: { kind: "saving", after: "quit" } }, [saveEffect(s)]];
       return [s, []];
   }
 }
@@ -399,7 +402,7 @@ function common(s: State, k: Key): Out | null {
   if (k.name === "?") return [{ ...s, dialog: { kind: "help", top: 0 } }, []];
   if (k.name === "s" && (k.ctrl || !k.shift)) {
     const refusal = saveRefusal(s);
-    return refusal ? [{ ...s, status: refusal }, []] : [s, [{ kind: "read-config" }]];
+    return refusal ? [{ ...s, status: refusal }, []] : [s, [{ kind: "read-config", configPath: s.app!.configPath }]];
   }
   if (k.ctrl) return [s, []];
   if (k.name === "[" || k.name === "]") return [shiftScene(s, k.name === "]" ? 1 : -1), []];

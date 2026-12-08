@@ -61,7 +61,7 @@ export interface State {
   size: { cols: number; rows: number };
   caps: Caps;
   start: string; // the directory interactive mode was started in
-  opening: Effect | null; // discovery or the --config load, sent with the first event the loop delivers
+  eof: boolean; // stdin ended: interactive() says what was not saved
   picker: Picker | null; // set when the app was picked from a list, so Esc can go back
   mode: Mode;
   dialog: Dialog;
@@ -95,24 +95,19 @@ export type Effect =
   | { kind: "source"; dir: string; path: string; viewBox: [number, number, number, number] | null }
   | { kind: "preview"; gen: number; svg: string; width: number; height: number }
   | { kind: "complete"; row: string; dir: string; text: string; dirsOnly: boolean }
-  | { kind: "read-config" }
-  | { kind: "save"; text: string; write: boolean }
-  | { kind: "check" }
+  | { kind: "read-config"; configPath: string }
+  | { kind: "save"; dir: string; configPath: string; text: string; write: boolean }
+  | { kind: "check"; dir: string; configPath: string }
   | { kind: "quit"; code: number };
 
 export const EMPTY_CONFIG: Config = { version: 1, source: "", background: "" };
 
-export function initialState(
-  size: { cols: number; rows: number },
-  caps: Caps,
-  start: string,
-  opening: Effect | null,
-): State {
+export function initialState(size: { cols: number; rows: number }, caps: Caps, start: string): State {
   return {
     size,
     caps,
     start,
-    opening,
+    eof: false,
     picker: null,
     mode: { kind: "probing" },
     dialog: null,
