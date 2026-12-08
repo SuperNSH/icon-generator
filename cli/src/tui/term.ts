@@ -16,7 +16,14 @@ export interface Term {
   close(): void;
 }
 
-const SIGNALS = { SIGINT: 130, SIGTERM: 143, SIGHUP: 129 } as const;
+// Ctrl+Break is a signal on Windows even in raw mode, and its default ends the process with no exit event.
+const SIGNALS: Partial<Record<NodeJS.Signals, number>> = {
+  SIGINT: 130,
+  SIGTERM: 143,
+  SIGHUP: 129,
+  ...(process.platform === "win32" ? { SIGBREAK: 149 } : {}),
+};
+const SIGNAL_NAMES = Object.keys(SIGNALS) as NodeJS.Signals[];
 const CONSOLE = ["log", "info", "warn", "error", "debug"] as const;
 const RESIZE_DEBOUNCE_MS = 100;
 
@@ -67,7 +74,7 @@ export async function openTerm(opts: { graphics: Graphics | "auto" }): Promise<{
     stdin.off("data", onData);
     stdin.off("end", onEnd);
     process.stdout.off("resize", scheduleResize);
-    for (const sig of Object.keys(SIGNALS) as (keyof typeof SIGNALS)[]) process.off(sig, onSignal);
+    for (const sig of SIGNAL_NAMES) process.off(sig, onSignal);
     process.off("uncaughtException", onCrash);
     process.off("unhandledRejection", onCrash);
     process.off("exit", close);
@@ -81,7 +88,7 @@ export async function openTerm(opts: { graphics: Graphics | "auto" }): Promise<{
   };
   const onSignal = (sig: NodeJS.Signals) => {
     close();
-    process.exit(SIGNALS[sig as keyof typeof SIGNALS]);
+    process.exit(SIGNALS[sig]);
   };
   const onCrash = (e: unknown) => {
     close();
@@ -112,7 +119,7 @@ export async function openTerm(opts: { graphics: Graphics | "auto" }): Promise<{
     endFn?.();
   }
 
-  for (const sig of Object.keys(SIGNALS) as (keyof typeof SIGNALS)[]) process.on(sig, onSignal);
+  for (const sig of SIGNAL_NAMES) process.on(sig, onSignal);
   process.on("uncaughtException", onCrash);
   process.on("unhandledRejection", onCrash);
   process.on("exit", close);
@@ -121,7 +128,7 @@ export async function openTerm(opts: { graphics: Graphics | "auto" }): Promise<{
   } catch {
     // libuv's raw VT mode fails on a Windows console without VT input; nothing has been changed yet.
     closed = true;
-    for (const sig of Object.keys(SIGNALS) as (keyof typeof SIGNALS)[]) process.off(sig, onSignal);
+    for (const sig of SIGNAL_NAMES) process.off(sig, onSignal);
     process.off("uncaughtException", onCrash);
     process.off("unhandledRejection", onCrash);
     process.off("exit", close);
