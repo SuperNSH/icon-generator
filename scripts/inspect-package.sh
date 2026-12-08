@@ -4,6 +4,8 @@ set -euo pipefail
 
 target=${1:?usage: inspect-package.sh <target> <outdir>}
 out=${2:?usage: inspect-package.sh <target> <outdir>}
+# A POSIX form of the path, so Git Bash's find takes $RUNNER_TEMP on Windows.
+out=$(cd "$out" && pwd)
 fail() { echo "inspect-package: $target: $*" >&2; exit 1; }
 one() {
   local found
