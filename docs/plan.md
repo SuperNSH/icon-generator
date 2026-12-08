@@ -1160,7 +1160,7 @@ jobs:
 ```
 `publish` and `pages` are copied from `/Users/hmziq/nsh/icons/.github/workflows/ci.yml` (the `publish:` and `pages:` jobs) with only the names above changed; the comments in the block stand for those copied steps. The Pages source must be set to "GitHub Actions" once in the repo settings (owner action). No repository secrets are needed anywhere: every job uses `github.token`.
 
-Staging (section 10): package C first lands this file with the `cli`, `binaries` and `smoke` jobs only, and the lint/format step without `../examples/demo` (oxlint and oxfmt fail on a path that does not exist). It adds `../examples/demo` to that step and the `demo-check`, `demo`, `publish` and `pages` jobs in one commit after package B's gate G3, so no job ever runs against a missing demo and no `hashFiles` guards are needed (job-level `if` cannot call `hashFiles` anyway).
+Staging (section 10): package C first lands this file with the `cli`, `binaries` and `smoke` jobs only, without the demo lint step (oxlint and oxfmt fail on a path that does not exist). It adds the demo lint step and the `demo-check`, `demo`, `publish` and `pages` jobs in one commit after package B's gate G3, so no job ever runs against a missing demo and no `hashFiles` guards are needed (job-level `if` cannot call `hashFiles` anyway).
 
 ### 9.2 `scripts/inspect-package.sh <target> <outdir>`
 Reads the package only; exits 1 with the evidence printed when an expectation fails. It turns `<outdir>` into a POSIX path first (`cd && pwd`), so Git Bash's `find` takes `$RUNNER_TEMP` on Windows.

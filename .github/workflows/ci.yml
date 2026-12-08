@@ -36,9 +36,15 @@ jobs:
         run: |
           bun install --frozen-lockfile
           bunx tsc
-          bunx oxlint --deny-warnings src tests ../examples/demo
-          bunx oxfmt --check src tests ../examples/demo
+          bunx oxlint --deny-warnings src tests
+          bunx oxfmt --check src tests
           bun test
+      # oxlint and oxfmt refuse paths with ".." ("PATH must not contain"), so the demo is linted from the root.
+      # Generated files (assets/icons/**, nsh.json "icon") are left out of the format check.
+      - name: The demo, linted and format-checked
+        run: |
+          cli/node_modules/.bin/oxlint --deny-warnings examples/demo
+          cli/node_modules/.bin/oxfmt -c cli/.oxfmtrc.json --check examples/demo/App.tsx examples/demo/src examples/demo/tests
 
   binaries:
     runs-on: ubuntu-latest
