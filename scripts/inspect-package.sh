@@ -75,11 +75,15 @@ linux() {
   icon=$(find "$work" -path "*/share/icons/hicolor/*/apps/$name.png" | head -1)
   if [ -n "$icon" ]; then
     echo "hicolor size directory: $(basename "$(dirname "$(dirname "$icon")")")"
+  elif [ -f "$(dirname "$desktop")/$name.png" ]; then
+    # NSH 0.8.1's tarball ships the icon beside the .desktop, named after the app id.
+    icon="$(dirname "$desktop")/$name.png"
+    echo "icon beside the .desktop: $(file -b "$icon")"
   elif [ -e "$(dirname "$desktop")/.DirIcon" ]; then
     echo "icon: the AppImage's .DirIcon"
   else
     (cd "$work" && find . | sort) >&2
-    fail "no hicolor/*/apps/$name.png and no .DirIcon"
+    fail "no hicolor/*/apps/$name.png, no $name.png beside the .desktop and no .DirIcon"
   fi
 }
 
