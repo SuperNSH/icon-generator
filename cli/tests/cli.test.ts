@@ -1,8 +1,9 @@
 import { describe, expect, setDefaultTimeout, test } from "bun:test";
 import { copyFile, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { main } from "../src/cli";
-import { readNshIcon } from "../src/core";
+import { main, type Io } from "../src/cli";
+import { initialConfig } from "../src/commands/init";
+import { formatConfig, readNshIcon } from "../src/core";
 import { sha256Hex } from "../src/io/hash";
 import { fixture, tmpCopy } from "./helpers";
 
@@ -10,9 +11,13 @@ import { fixture, tmpCopy } from "./helpers";
 setDefaultTimeout(60_000);
 
 async function run(...argv: string[]): Promise<{ code: number; stdout: string; stderr: string }> {
+  return runIo({ tty: false }, ...argv);
+}
+
+async function runIo(io: Io, ...argv: string[]): Promise<{ code: number; stdout: string; stderr: string }> {
   const out: string[] = [];
   const err: string[] = [];
-  const code = await main(argv, { stdout: (s) => out.push(s), stderr: (s) => err.push(s) });
+  const code = await main(argv, { stdout: (s) => out.push(s), stderr: (s) => err.push(s) }, io);
   return { code, stdout: out.join("\n"), stderr: err.join("\n") };
 }
 
@@ -83,6 +88,14 @@ describe("init", () => {
       background: "#ffffff",
       mark: { color: "original" },
     });
+  });
+
+  test("initialConfig is what init writes", async () => {
+    const app = await tmpCopy("app");
+    await rm(join(app, "icon-generator.json"));
+    await run("init", "--cwd", app, "--source", "mark.svg", "--background", "#315bd6", "--color", "#000000");
+    const opts = { source: "mark.svg", background: "#315bd6", color: "#000000" };
+    expect(formatConfig(initialConfig(opts, app, app))).toBe(await readFile(join(app, "icon-generator.json"), "utf8"));
   });
 
   test("a white mark on a white plate is an error, not a warning", async () => {
@@ -282,5 +295,27 @@ describe("exit 2", () => {
     expect((await run("check", "--cwd", app, "--bogus")).code).toBe(2);
     expect((await run("frobnicate")).code).toBe(2);
     expect((await run("--version")).stdout).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+});
+
+describe("interactive mode", () => {
+  test("never opens without a terminal, and refuses flags that do not apply", async () => {
+    const TERMINAL = "icon-generator: interactive mode needs a terminal; run init, generate or check instead";
+    for (const argv of [["-i"], ["--interactive"], ["interactive"]]) {
+      const r = await run(...argv);
+      expect([r.code, r.stderr.split("\n")[0]]).toEqual([2, TERMINAL]);
+      expect(r.stderr).toContain("usage:");
+    }
+    const none = await run();
+    expect([none.code, none.stderr.split("\n")[0]]).toEqual([2, "no command"]);
+    const tty = { tty: true };
+    expect((await run("--graphics", "kitty", "check")).stderr).toContain("--graphics applies to interactive mode");
+    expect((await run("--graphics", "kitty", "check")).code).toBe(2);
+    const sixel = await runIo(tty, "-i", "--graphics", "sixel");
+    expect([sixel.code, sixel.stderr]).toEqual([2, expect.stringContaining("--graphics must be")]);
+    const cmd = await runIo(tty, "-i", "generate");
+    expect([cmd.code, cmd.stderr]).toEqual([2, expect.stringContaining("-i takes no command")]);
+    const format = await runIo(tty, "--format", "github");
+    expect([format.code, format.stderr]).toEqual([2, expect.stringContaining("--format applies to")]);
   });
 });
