@@ -1,0 +1,63 @@
+{
+  "geometry": 1,
+  "inputs": "sha256-9786d173d9c475a867078c9632f893a5070ecf6e8423b34e318a0453d3bb388b",
+  "lock": 1,
+  "mark": {
+    "box": [
+      0.0468,
+      0.0468,
+      0.9532,
+      0.8594
+    ],
+    "reach": 1.1199
+  },
+  "nshIcon": {
+    "android": {
+      "background": "#315bd6",
+      "foreground": "assets/icons/android/foreground.png",
+      "monochrome": "assets/icons/android/monochrome.png"
+    },
+    "ios": "assets/icons/ios.png",
+    "linux": "assets/icons/linux.png",
+    "macos": "assets/icons/macos.png",
+    "web": "assets/icons/web.png",
+    "windows": "assets/icons/windows.png"
+  },
+  "outputs": {
+    "android/foreground.png": {
+      "height": 1024,
+      "sha256": "fd25613e3835eb2f4125372e56d1ddfd8466c086381b69ab855620e3efbb8e44",
+      "width": 1024
+    },
+    "android/monochrome.png": {
+      "height": 1024,
+      "sha256": "fd25613e3835eb2f4125372e56d1ddfd8466c086381b69ab855620e3efbb8e44",
+      "width": 1024
+    },
+    "ios.png": {
+      "height": 1024,
+      "sha256": "179f1afc34f69d07c83666ca46f82a69cc5504eb82d00a6fa7f4b9a4a31c9938",
+      "width": 1024
+    },
+    "linux.png": {
+      "height": 512,
+      "sha256": "6ebdd7a9b226e91984ac49cafbbcc6559d2ff7a6c8f5f21107c60048847614ed",
+      "width": 512
+    },
+    "macos.png": {
+      "height": 1024,
+      "sha256": "a6b548531b375665cb8af1722e9945402e188b12408c8fa71d85f163664b066c",
+      "width": 1024
+    },
+    "web.png": {
+      "height": 1024,
+      "sha256": "5465da8092d3bc527d696c68cc68a14839aecb02eeb9b401131829869ccc2686",
+      "width": 1024
+    },
+    "windows.png": {
+      "height": 1024,
+      "sha256": "76e5a29688fd9c9738066cfc87dd3e172a46005aa607089a0cd1dc6c7f9906d1",
+      "width": 1024
+    }
+  }
+}

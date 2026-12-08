@@ -1,0 +1,19 @@
+{
+  "name": "icon-generator fixture",
+  "id": "dev.supernsh.icon-generator.fixture",
+  "entry": "App.tsx",
+  "version": "0.1.0",
+  "build": 1,
+  "icon": {
+    "android": {
+      "foreground": "assets/icons/android/foreground.png",
+      "background": "#315bd6",
+      "monochrome": "assets/icons/android/monochrome.png"
+    },
+    "ios": "assets/icons/ios.png",
+    "macos": "assets/icons/macos.png",
+    "windows": "assets/icons/windows.png",
+    "linux": "assets/icons/linux.png",
+    "web": "assets/icons/web.png"
+  }
+}

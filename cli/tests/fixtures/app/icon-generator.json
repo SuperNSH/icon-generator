@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "source": "mark.svg",
+  "background": "#315bd6",
+  "ignore": [
+    "gap-ios-appearances",
+    "gap-macos-liquid-glass",
+    "gap-windows-plate",
+    "gap-linux-sizes",
+    "gap-web-maskable"
+  ]
+}
