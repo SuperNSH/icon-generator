@@ -8,16 +8,16 @@ Download the binary for your machine:
 
 | Platform | Binary | Checksum |
 |---|---|---|
-| macOS (Apple silicon) | [supernsh-icon-generator-darwin-arm64](https://github.com/SuperNSH/icon-generator/releases/download/v0.2.0/supernsh-icon-generator-darwin-arm64) | [.sha256](https://github.com/SuperNSH/icon-generator/releases/download/v0.2.0/supernsh-icon-generator-darwin-arm64.sha256) |
-| macOS (Intel) | [supernsh-icon-generator-darwin-x64](https://github.com/SuperNSH/icon-generator/releases/download/v0.2.0/supernsh-icon-generator-darwin-x64) | [.sha256](https://github.com/SuperNSH/icon-generator/releases/download/v0.2.0/supernsh-icon-generator-darwin-x64.sha256) |
-| Linux x64 | [supernsh-icon-generator-linux-x64](https://github.com/SuperNSH/icon-generator/releases/download/v0.2.0/supernsh-icon-generator-linux-x64) | [.sha256](https://github.com/SuperNSH/icon-generator/releases/download/v0.2.0/supernsh-icon-generator-linux-x64.sha256) |
-| Linux arm64 | [supernsh-icon-generator-linux-arm64](https://github.com/SuperNSH/icon-generator/releases/download/v0.2.0/supernsh-icon-generator-linux-arm64) | [.sha256](https://github.com/SuperNSH/icon-generator/releases/download/v0.2.0/supernsh-icon-generator-linux-arm64.sha256) |
-| Windows x64 | [supernsh-icon-generator-windows-x64.exe](https://github.com/SuperNSH/icon-generator/releases/download/v0.2.0/supernsh-icon-generator-windows-x64.exe) | [.sha256](https://github.com/SuperNSH/icon-generator/releases/download/v0.2.0/supernsh-icon-generator-windows-x64.exe.sha256) |
-| Windows arm64 | [supernsh-icon-generator-windows-arm64.exe](https://github.com/SuperNSH/icon-generator/releases/download/v0.2.0/supernsh-icon-generator-windows-arm64.exe) | [.sha256](https://github.com/SuperNSH/icon-generator/releases/download/v0.2.0/supernsh-icon-generator-windows-arm64.exe.sha256) |
+| macOS (Apple silicon) | [supernsh-icon-generator-darwin-arm64](https://github.com/SuperNSH/icon-generator/releases/download/v0.3.0/supernsh-icon-generator-darwin-arm64) | [.sha256](https://github.com/SuperNSH/icon-generator/releases/download/v0.3.0/supernsh-icon-generator-darwin-arm64.sha256) |
+| macOS (Intel) | [supernsh-icon-generator-darwin-x64](https://github.com/SuperNSH/icon-generator/releases/download/v0.3.0/supernsh-icon-generator-darwin-x64) | [.sha256](https://github.com/SuperNSH/icon-generator/releases/download/v0.3.0/supernsh-icon-generator-darwin-x64.sha256) |
+| Linux x64 | [supernsh-icon-generator-linux-x64](https://github.com/SuperNSH/icon-generator/releases/download/v0.3.0/supernsh-icon-generator-linux-x64) | [.sha256](https://github.com/SuperNSH/icon-generator/releases/download/v0.3.0/supernsh-icon-generator-linux-x64.sha256) |
+| Linux arm64 | [supernsh-icon-generator-linux-arm64](https://github.com/SuperNSH/icon-generator/releases/download/v0.3.0/supernsh-icon-generator-linux-arm64) | [.sha256](https://github.com/SuperNSH/icon-generator/releases/download/v0.3.0/supernsh-icon-generator-linux-arm64.sha256) |
+| Windows x64 | [supernsh-icon-generator-windows-x64.exe](https://github.com/SuperNSH/icon-generator/releases/download/v0.3.0/supernsh-icon-generator-windows-x64.exe) | [.sha256](https://github.com/SuperNSH/icon-generator/releases/download/v0.3.0/supernsh-icon-generator-windows-x64.exe.sha256) |
+| Windows arm64 | [supernsh-icon-generator-windows-arm64.exe](https://github.com/SuperNSH/icon-generator/releases/download/v0.3.0/supernsh-icon-generator-windows-arm64.exe) | [.sha256](https://github.com/SuperNSH/icon-generator/releases/download/v0.3.0/supernsh-icon-generator-windows-arm64.exe.sha256) |
 
 ```sh
-curl -fsSLO https://github.com/SuperNSH/icon-generator/releases/download/v0.2.0/supernsh-icon-generator-linux-x64
-curl -fsSLO https://github.com/SuperNSH/icon-generator/releases/download/v0.2.0/supernsh-icon-generator-linux-x64.sha256
+curl -fsSLO https://github.com/SuperNSH/icon-generator/releases/download/v0.3.0/supernsh-icon-generator-linux-x64
+curl -fsSLO https://github.com/SuperNSH/icon-generator/releases/download/v0.3.0/supernsh-icon-generator-linux-x64.sha256
 sha256sum -c supernsh-icon-generator-linux-x64.sha256   # macOS: shasum -a 256 -c
 chmod +x supernsh-icon-generator-linux-x64
 ```
@@ -55,8 +55,8 @@ In GitHub Actions, `--format github` turns each problem into an annotation on th
 ```yaml
 - name: App icons are current
   run: |
-    curl -fsSLO https://github.com/SuperNSH/icon-generator/releases/download/v0.2.0/supernsh-icon-generator-linux-x64
-    curl -fsSLO https://github.com/SuperNSH/icon-generator/releases/download/v0.2.0/supernsh-icon-generator-linux-x64.sha256
+    curl -fsSLO https://github.com/SuperNSH/icon-generator/releases/download/v0.3.0/supernsh-icon-generator-linux-x64
+    curl -fsSLO https://github.com/SuperNSH/icon-generator/releases/download/v0.3.0/supernsh-icon-generator-linux-x64.sha256
     sha256sum -c supernsh-icon-generator-linux-x64.sha256
     chmod +x supernsh-icon-generator-linux-x64
     ./supernsh-icon-generator-linux-x64 check --cwd app --format github
