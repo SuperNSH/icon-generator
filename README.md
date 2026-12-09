@@ -1,6 +1,6 @@
 # icon-generator
 
-`supernsh-icon-generator` makes the app icons of a [Native Shell](https://nsh.dev) app from one source: a mark (SVG, or a PNG), a background colour or gradient, and a few sizes. It writes a PNG for each platform NSH packages for (Android adaptive layers, iOS, macOS, Windows, Linux, web), each with that platform's shape, padding and transparency rules applied, and points the `"icon"` field of the app's `nsh.json` at them. `check` fails in pre-commit or CI when those files are missing, stale, edited by hand or break a platform rule. It works with NSH 0.8 as it is: it writes files and the `"icon"` field, nothing else.
+`supernsh-icon-generator` makes the app icons of a [Native Shell](https://nsh.dev) app from one source: a mark (SVG, or a PNG), a background colour or gradient, and a few sizes. It writes a PNG for each platform NSH packages for (Android adaptive layers, iOS, macOS, Windows, Linux, web), each with that platform's shape, padding and transparency rules applied, and points the `"icon"` field of the app's `nsh.json` at them. `check` fails in pre-commit or CI when those files are missing, stale, edited by hand or break a platform rule. It works with NSH 0.9 as it is: it writes files and the `"icon"` field, nothing else.
 
 ## Install
 

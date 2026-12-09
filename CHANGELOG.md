@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Require NSH 0.9.
+
 ## [0.2.0] - 2026-12-08
 
 ### Added
