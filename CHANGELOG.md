@@ -3,7 +3,7 @@
 ## [0.3.0] - 2026-12-09
 
 - Require NSH 0.9.
-- CI run [48341528412](https://github.com/SuperNSH/icon-generator/actions/runs/48341528412) passed every Linux, Windows, Android and web job; with GitHub's macOS runners unavailable, the macOS and iOS jobs' commands passed locally on 2026-12-09.
+- CI run [48413029551](https://github.com/SuperNSH/icon-generator/actions/runs/48413029551) on the release commit was green on every job.
 
 ## [0.2.0] - 2026-12-08
 
