@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 env:
-  NSH_VERSION: v0.10.1
+  NSH_VERSION: v0.11.0
   BUN_VERSION: 1.4.4
 
 jobs:
