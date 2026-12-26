@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 env:
-  NSH_VERSION: v0.11.0
+  NSH_VERSION: v0.11.1
   BUN_VERSION: 1.4.4
   # why: kache stores test programs unless this is 0, and its action ignores `cache-executables: false`.
   KACHE_CACHE_EXECUTABLES: "0"
