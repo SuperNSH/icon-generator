@@ -1,0 +1,102 @@
+{
+  "$schema": "https://supernsh.dev/schemas/site-docs.v1.json",
+  "slug": "icon-generator",
+  "name": "supernsh-icon-generator",
+  "shortName": "Icon Generator",
+  "tagline": "Make and check the app icons of a Native Shell app from one mark and a background.",
+  "surface": "CLI",
+  "install": {
+    "cli": "curl -fsSLo supernsh-icon-generator https://github.com/SuperNSH/icon-generator/releases/download/v0.5.0/supernsh-icon-generator-$(uname -s | tr A-Z a-z)-$(uname -m | sed -e s/x86_64/x64/ -e s/aarch64/arm64/) && chmod +x supernsh-icon-generator"
+  },
+  "targets": [
+    "macOS",
+    "iOS",
+    "Android",
+    "Windows",
+    "Linux",
+    "Web"
+  ],
+  "features": [
+    {
+      "title": "One mark, six platforms",
+      "body": "An SVG or PNG and a background become icons for Android, iOS, macOS, Windows, Linux and web."
+    },
+    {
+      "title": "Platform rules applied",
+      "body": "Android adaptive layers, an iOS icon with no alpha channel, a macOS squircle and a 512 px Linux icon."
+    },
+    {
+      "title": "Check without writing",
+      "body": "check fails when files are missing, stale, edited by hand or break a platform rule."
+    },
+    {
+      "title": "Small nsh.json change",
+      "body": "Only the icon value changes. The rest of the file stays byte for byte."
+    }
+  ],
+  "examples": [
+    {
+      "label": "Commands",
+      "file": "snippets/hero.sh",
+      "displayFile": "terminal",
+      "lang": "bash"
+    },
+    {
+      "label": "Config",
+      "file": "snippets/hero.json",
+      "displayFile": "icon-generator.json",
+      "lang": "json"
+    }
+  ],
+  "groups": [
+    {
+      "label": "Getting Started",
+      "tab": "get-started",
+      "items": [
+        {
+          "slug": "overview",
+          "file": "overview.md",
+          "title": "Overview & Installation"
+        }
+      ]
+    },
+    {
+      "label": "Guides",
+      "tab": "guides",
+      "items": [
+        {
+          "slug": "guides/generating-icons",
+          "file": "guides/generating-icons.md",
+          "title": "Generating Icons"
+        },
+        {
+          "slug": "guides/checking-in-ci",
+          "file": "guides/checking-in-ci.md",
+          "title": "Checking in CI"
+        }
+      ]
+    },
+    {
+      "label": "Examples",
+      "tab": "examples",
+      "items": [
+        {
+          "slug": "examples/basic",
+          "file": "examples/basic.md",
+          "title": "Basic App Icons"
+        }
+      ]
+    },
+    {
+      "label": "API Reference",
+      "tab": "api",
+      "items": [
+        {
+          "slug": "api/cli",
+          "file": "api/cli.md",
+          "title": "Commands & Config"
+        }
+      ]
+    }
+  ]
+}

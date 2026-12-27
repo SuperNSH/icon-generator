@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "source": "logo.svg",
+  "background": { "type": "linear", "angle": 135, "stops": ["#315bd6", "#0b1f5c"] },
+  "mark": { "color": "#ffffff" },
+  "platforms": {
+    "windows": { "shape": "circle" }
+  }
+}
